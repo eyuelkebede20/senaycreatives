@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { desc } from "drizzle-orm";
 import { Container } from "@/components/ui/container";
 import { StatusSelect } from "@/components/admin/status-select";
@@ -50,6 +51,32 @@ export default async function DashboardPage() {
               {s.sub && <p className="text-xs text-muted">{s.sub}</p>}
             </div>
           ))}
+        </div>
+
+        {/* Quick action: Contracts & Mail */}
+        <div className="mt-6 rounded-2xl border border-line bg-paper p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <div className="size-10 rounded-xl bg-ink text-paper flex items-center justify-center shrink-0">
+              <svg className="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12h6m-6 4h4m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="font-display text-base font-semibold text-ink">Contracts & Mail Management</h2>
+              <p className="text-xs sm:text-sm text-muted mt-0.5">
+                Generate, customize, print A4 letterheads, NDAs, employee offer letters, and send digital signing requests.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/admin/contracts"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-ink text-paper text-xs sm:text-sm font-semibold hover:bg-neutral-800 transition-colors shadow-xs shrink-0"
+          >
+            <span>Open Contracts</span>
+            <svg className="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+          </Link>
         </div>
 
         {/* Task progress + top pages */}

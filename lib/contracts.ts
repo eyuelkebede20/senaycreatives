@@ -120,8 +120,12 @@ export async function saveContractDocument(input: ContractDocumentInput): Promis
     docs.unshift(savedDoc);
   }
 
-  await fs.mkdir(path.dirname(STORE_PATH), { recursive: true });
-  await fs.writeFile(STORE_PATH, JSON.stringify(docs, null, 2), "utf-8");
+  try {
+    await fs.mkdir(path.dirname(STORE_PATH), { recursive: true });
+    await fs.writeFile(STORE_PATH, JSON.stringify(docs, null, 2), "utf-8");
+  } catch (err) {
+    console.warn("Could not write contracts store to disk:", err);
+  }
   return savedDoc;
 }
 
@@ -129,7 +133,11 @@ export async function deleteContractDocument(id: string): Promise<boolean> {
   const docs = await ensureStoreFile();
   const filtered = docs.filter((d) => d.id !== id);
   if (filtered.length === docs.length) return false;
-  await fs.writeFile(STORE_PATH, JSON.stringify(filtered, null, 2), "utf-8");
+  try {
+    await fs.writeFile(STORE_PATH, JSON.stringify(filtered, null, 2), "utf-8");
+  } catch (err) {
+    console.warn("Could not update contracts store on disk:", err);
+  }
   return true;
 }
 

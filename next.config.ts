@@ -25,6 +25,32 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+
+  // Aliases & shortcuts: prevent 404s when navigating to /contract or /contracts
+  async redirects() {
+    return [
+      {
+        source: "/contract",
+        destination: "/admin/contracts",
+        permanent: false,
+      },
+      {
+        source: "/contracts",
+        destination: "/admin/contracts",
+        permanent: false,
+      },
+      {
+        source: "/admin/contract",
+        destination: "/admin/contracts",
+        permanent: false,
+      },
+      {
+        source: "/admin/contracts/print",
+        destination: "/admin/contracts",
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -52,7 +52,11 @@ export async function getUserSenderProfile(
   };
 
   store[userId] = initial;
-  await writeProfiles(store);
+  try {
+    await writeProfiles(store);
+  } catch (err) {
+    console.warn("Could not save initial profile to disk:", err);
+  }
   return initial;
 }
 
@@ -75,7 +79,11 @@ export async function updateUserSenderProfile(
   };
 
   store[userId] = updated;
-  await writeProfiles(store);
+  try {
+    await writeProfiles(store);
+  } catch (err) {
+    console.warn("Could not persist updated profile to disk:", err);
+  }
 
   // Also update DB user name if name changed and DB is accessible
   if (updates.name) {

@@ -12,8 +12,12 @@ import {
   getContractDocument,
   createSigningToken,
   renderEmailHtml,
+  saveContractTemplate,
+  resetContractTemplate,
+  deleteContractTemplate,
   type ContractDocumentInput,
   type ContractDocument,
+  type ContractTemplateItem,
 } from "@/lib/contracts";
 
 type ActionResponse<T = unknown> = ({ ok: true } & T) | { ok: false; error: string };
@@ -22,15 +26,7 @@ const contractSchema = z.object({
   id: z.string().optional(),
   title: z.string().trim().min(2, "Please enter a document title").max(200),
   refNumber: z.string().trim().max(60).optional().default(""),
-  docType: z.enum([
-    "blank",
-    "nda",
-    "client_contract",
-    "employment_offer",
-    "contractor_agreement",
-    "experience_letter",
-    "proposal",
-  ]),
+  docType: z.string().trim().min(1, "Please select a document type"),
   format: z.enum(["a4", "email"]),
   status: z.enum(["draft", "sent", "printed", "signed"]),
   recipientType: z.enum(["client", "employee", "applicant", "custom"]),
@@ -49,6 +45,13 @@ const contractSchema = z.object({
   signerEmail: z.string().trim().email("Invalid signer email").optional().or(z.literal("")),
   signerPhone: z.string().trim().max(40).optional().default(""),
   includeSignatureLine: z.boolean().default(true),
+  signingToken: z.string().optional(),
+  signingTokenExpiresAt: z.string().optional(),
+  signedAt: z.string().optional(),
+  signatureDataUrl: z.string().optional(),
+  signedByIp: z.string().optional(),
+  sentAt: z.string().optional(),
+  sentTo: z.string().optional(),
 });
 
 /** Save or update a contract, NDA, or official letter draft */
@@ -97,10 +100,13 @@ export async function markAsPrintedAction(id: string): Promise<ActionResponse> {
     const doc = await getContractDocument(id);
     if (!doc) return { ok: false, error: "Document not found." };
 
-    await saveContractDocument({
-      ...doc,
-      status: "printed",
-    });
+    // Do not downgrade signed documents to "printed" status
+    if (doc.status !== "signed") {
+      await saveContractDocument({
+        ...doc,
+        status: "printed",
+      });
+    }
 
     revalidatePath("/admin/contracts");
     return { ok: true };
@@ -210,5 +216,71 @@ export async function sendSigningRequestAction(
   } catch (err: unknown) {
     console.error("sendSigningRequestAction error:", err);
     return { ok: false, error: err instanceof Error ? err.message : "Failed to send signing request." };
+  }
+}
+
+// ── Template Management Actions ──────────────────────────────────────────────
+
+const templateInputSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().trim().min(2, "Template name must be at least 2 characters").max(100),
+  description: z.string().trim().max(300).optional().default(""),
+  defaultSubject: z.string().trim().max(200).optional().default(""),
+  defaultSalutation: z.string().trim().max(100).optional().default(""),
+  defaultBody: z.string().trim().min(5, "Template body cannot be empty"),
+  defaultSignerTitle: z.string().trim().max(100).optional().default(""),
+});
+
+/** Save edits to an existing template or create a new custom template */
+export async function saveTemplateAction(
+  input: z.infer<typeof templateInputSchema>,
+): Promise<ActionResponse<{ template: ContractTemplateItem }>> {
+  await requireRole("manager", "admin");
+
+  const parsed = templateInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid template details." };
+  }
+
+  try {
+    const saved = await saveContractTemplate(parsed.data);
+    revalidatePath("/admin/contracts");
+    return { ok: true, template: saved };
+  } catch (err: unknown) {
+    console.error("saveTemplateAction error:", err);
+    return { ok: false, error: err instanceof Error ? err.message : "Failed to save template." };
+  }
+}
+
+/** Reset a modified built-in template back to its factory default */
+export async function resetTemplateAction(
+  id: string,
+): Promise<ActionResponse<{ template: ContractTemplateItem }>> {
+  await requireRole("manager", "admin");
+
+  try {
+    const reset = await resetContractTemplate(id);
+    revalidatePath("/admin/contracts");
+    return { ok: true, template: reset };
+  } catch (err: unknown) {
+    console.error("resetTemplateAction error:", err);
+    return { ok: false, error: err instanceof Error ? err.message : "Failed to reset template." };
+  }
+}
+
+/** Delete a custom template */
+export async function deleteTemplateAction(id: string): Promise<ActionResponse> {
+  await requireRole("manager", "admin");
+
+  try {
+    const success = await deleteContractTemplate(id);
+    if (!success) {
+      return { ok: false, error: "Template not found." };
+    }
+    revalidatePath("/admin/contracts");
+    return { ok: true };
+  } catch (err: unknown) {
+    console.error("deleteTemplateAction error:", err);
+    return { ok: false, error: err instanceof Error ? err.message : "Failed to delete template." };
   }
 }

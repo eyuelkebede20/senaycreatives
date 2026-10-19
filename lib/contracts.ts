@@ -11,6 +11,7 @@ import {
 } from "./contracts-shared";
 
 export * from "./contracts-shared";
+export * from "./contract-templates";
 
 // ── Persistent Storage Layer ────────────────────────────────────────────────
 const STORE_PATH = path.join(process.cwd(), "scratch", "contracts-data.json");

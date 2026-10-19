@@ -1,7 +1,7 @@
 import { contact } from "@/content/contact";
 import { SITE_URL } from "@/lib/site";
 
-export type ContractDocType =
+export type BuiltinContractDocType =
   | "blank"
   | "nda"
   | "client_contract"
@@ -9,6 +9,21 @@ export type ContractDocType =
   | "contractor_agreement"
   | "experience_letter"
   | "proposal";
+
+export type ContractDocType = BuiltinContractDocType | (string & {});
+
+export interface ContractTemplateItem {
+  id: string;
+  name: string;
+  description: string;
+  defaultSubject: string;
+  defaultSalutation: string;
+  defaultBody: string;
+  defaultSignerTitle: string;
+  isBuiltin?: boolean;
+  isModified?: boolean;
+  updatedAt?: string;
+}
 
 export type ContractFormat = "a4" | "email";
 export type ContractStatus = "draft" | "sent" | "printed" | "signed";
@@ -96,18 +111,10 @@ export const BRAND_TOKENS = {
   logoUrl: `${SITE_URL}/logo-mark.png`,
 };
 
-export const TEMPLATES: Record<
-  ContractDocType,
-  {
-    name: string;
-    description: string;
-    defaultSubject: string;
-    defaultSalutation: string;
-    defaultBody: string;
-    defaultSignerTitle: string;
-  }
-> = {
+export const DEFAULT_TEMPLATES: Record<BuiltinContractDocType, ContractTemplateItem> &
+  Record<string, ContractTemplateItem> = {
   blank: {
+    id: "blank",
     name: "Blank Letterhead",
     description: "Official company letterhead for general correspondence and notices.",
     defaultSubject: "Subject: Official Company Communication",
@@ -118,12 +125,15 @@ You can organize your content into multiple paragraphs, add clauses, bullet poin
 
 Should you have any questions or require additional clarification, please feel free to reach out directly to our management office.`,
     defaultSignerTitle: "Managing Director, Senay Creatives",
+    isBuiltin: true,
   },
   nda: {
+    id: "nda",
     name: "Mutual NDA (Confidentiality)",
     description: "Official Mutual Non-Disclosure Agreement under Ethiopian law for technology, creative, and digital services.",
     defaultSubject: "Subject: Mutual Non-Disclosure Agreement (NDA)",
     defaultSalutation: "Dear [Recipient Name],",
+    isBuiltin: true,
     defaultBody: `This Mutual Non-Disclosure Agreement (“Agreement”) is entered into between Senay Creatives (“Party A”) and the individual or organization identified below (“Party B”), effective from the date of the last signature.
 
 1. PURPOSE
@@ -171,6 +181,7 @@ Signature: ______________________    Date: ____________`,
     defaultSignerTitle: "Managing Director, Senay Creatives",
   },
   client_contract: {
+    id: "client_contract",
     name: "Client Service Agreement",
     description: "Master digital services agreement for web, mobile apps, branding, or digitalization.",
     defaultSubject: "Subject: Master Digital Services & Project Agreement",
@@ -198,8 +209,10 @@ Both parties agree to treat all business, technological, and strategic discussio
 6. ACCEPTANCE & WARRANTY
 Deliverables shall undergo a fourteen (14) day review period post-handover during which Agency shall resolve any functional defects at zero additional charge.`,
     defaultSignerTitle: "Managing Director, Senay Creatives",
+    isBuiltin: true,
   },
   employment_offer: {
+    id: "employment_offer",
     name: "Job Offer Letter",
     description: "Formal employment offer and terms for successful applicants and potential employees.",
     defaultSubject: "Subject: Official Employment Offer — Senay Creatives",
@@ -225,8 +238,10 @@ As a condition of employment, you agree to sign Senay Creatives' standard Employ
 
 To accept this offer, please countersign and return a scanned copy of this letter along with your onboarding documentation within five (5) business days.`,
     defaultSignerTitle: "Head of People & Operations, Senay Creatives",
+    isBuiltin: true,
   },
   contractor_agreement: {
+    id: "contractor_agreement",
     name: "Contractor / Freelancer Agreement",
     description: "Independent creative contractor terms for guild talent, freelancers, and specialists.",
     defaultSubject: "Subject: Independent Creative Contractor Agreement",
@@ -245,8 +260,10 @@ Contractor agrees that all deliverables, graphics, code, video cuts, and assets 
 4. INDEPENDENT STATUS
 The Contractor operates as an independent contractor and is solely responsible for personal tax compliance (TIN registration) and business permits.`,
     defaultSignerTitle: "Creative Director, Senay Creatives",
+    isBuiltin: true,
   },
   experience_letter: {
+    id: "experience_letter",
     name: "Experience Certificate / Recommendation",
     description: "Official service certificate and recommendation letter for current or past team members.",
     defaultSubject: "Subject: Certificate of Service & Recommendation Letter",
@@ -259,8 +276,10 @@ We found them to be reliable, collaborative, proactive, and a passionate team pl
 
 We take this opportunity to thank them for their contributions to Senay Creatives and wholeheartedly recommend them for any future professional endeavors.`,
     defaultSignerTitle: "Managing Director, Senay Creatives",
+    isBuiltin: true,
   },
   proposal: {
+    id: "proposal",
     name: "Project Proposal & Quotation",
     description: "Formal agency quote, project architecture overview, and implementation schedule.",
     defaultSubject: "Subject: Digital Project Proposal & Technical Architecture Brief",
@@ -281,16 +300,29 @@ The total project investment is outlined in the accompanying quotation schedule,
 
 We look forward to partnering with your team to bring this vision to life.`,
     defaultSignerTitle: "Head of Client Growth, Senay Creatives",
+    isBuiltin: true,
   },
 };
 
+/** Active templates alias for backward compatibility */
+export const TEMPLATES: Record<string, ContractTemplateItem> = DEFAULT_TEMPLATES;
+
 /** Convert Markdown-like text to clean HTML paragraphs, headers, and bullet lists. */
-export function formatBodyToHtml(markdown: string): string {
+export function formatBodyToHtml(markdown: string, doc?: ContractDocument): string {
   if (!markdown) return "";
   
   const lines = markdown.split(/\r?\n/);
   const htmlParts: string[] = [];
   let inList = false;
+  let inPartyB = false;
+
+  const dateFormatted = doc?.date || new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const signedDateStr = doc?.signedAt
+    ? new Date(doc.signedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+    : dateFormatted;
+  const signedTimestampStr = doc?.signedAt
+    ? new Date(doc.signedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })
+    : dateFormatted;
 
   for (let i = 0; i < lines.length; i++) {
     const rawLine = lines[i];
@@ -320,6 +352,43 @@ export function formatBodyToHtml(markdown: string): string {
         inList = false;
       }
       htmlParts.push(`<hr style="border: 0; border-top: 1px solid ${BRAND_TOKENS.line}; margin: 8px 0;" />`);
+      continue;
+    }
+
+    // Track Party A / Party B context for signature placement
+    if (/\bPARTY\s*B\b/i.test(trimmed)) {
+      inPartyB = true;
+    } else if (/\bPARTY\s*A\b/i.test(trimmed)) {
+      inPartyB = false;
+    }
+
+    // If signed and this is the signature line under Party B in agreements or for the recipient:
+    const isRecipientSigLine =
+      (inPartyB && /^Signature\s*:/i.test(trimmed)) ||
+      /^(Recipient('?s)?|Client('?s)?|Candidate('?s)?|Employee('?s)?|Party\s*B('?s)?)\s+Signature\s*:/i.test(trimmed);
+
+    if (doc?.signatureDataUrl && isRecipientSigLine) {
+      if (inList) {
+        htmlParts.push("</ul>");
+        inList = false;
+      }
+      htmlParts.push(`
+        <div class="party-b-signature-segment" style="margin: 2.5mm 0 2mm;">
+          <div style="display: flex; align-items: flex-end; gap: 4mm; margin-bottom: 1.5mm; flex-wrap: wrap;">
+            <span style="font-weight: 700; font-size: 8.5pt; color: ${BRAND_TOKENS.ink}; margin-bottom: 2mm;">Signature:</span>
+            <div style="display: flex; flex-direction: column; align-items: flex-start;">
+              <img src="${doc.signatureDataUrl}" alt="Signature of ${doc.recipientName}" class="e-sig-img" style="height: 13mm; max-width: 55mm; object-fit: contain; display: block; margin-bottom: 1mm;" />
+              <div style="width: 55mm; border-bottom: 1px solid ${BRAND_TOKENS.ink};"></div>
+            </div>
+            <div style="margin-left: 2mm; font-size: 8.5pt; color: #333333; margin-bottom: 2mm;">
+              <strong>Date:</strong> ${signedDateStr}
+            </div>
+          </div>
+          <div style="display: inline-flex; align-items: center; gap: 1.5mm; background: #e6f4ea; border: 1px solid #ceead6; border-radius: 3px; padding: 0.8mm 2.5mm; font-size: 7.5pt; color: #137333; font-weight: 600;">
+            <span>✓</span> <span>Verified Electronic Signature</span> &nbsp;·&nbsp; <span>${signedTimestampStr}</span>${doc.signedByIp ? ` &nbsp;·&nbsp; <span>IP: ${doc.signedByIp}</span>` : ""}
+          </div>
+        </div>
+      `);
       continue;
     }
 
@@ -458,10 +527,13 @@ export function renderA4LetterheadHtml(doc: ContractDocument): string {
     </div>
   </div>`;
 
-  const renderedPagesHtml = pages.map((pageMarkdown, index) => {
+  const pageHtmls = pages.map((pageMarkdown) => formatBodyToHtml(pageMarkdown, doc));
+  const hasInlineSignatureSegment = pageHtmls.some((h) => h.includes("party-b-signature-segment"));
+
+  const renderedPagesHtml = pages.map((_pageMarkdown, index) => {
     const isFirstPage = index === 0;
     const isLastPage = index === totalPages - 1;
-    const pageHtml = formatBodyToHtml(pageMarkdown);
+    const pageHtml = pageHtmls[index];
 
     return `
     <div class="a4-page" data-page="${index + 1}">
@@ -492,20 +564,67 @@ export function renderA4LetterheadHtml(doc: ContractDocument): string {
           ${pageHtml}
         </div>
 
-        ${isLastPage && !doc.bodyMarkdown.includes("PARTY A") ? `
-          <div class="signoff">
-            <p style="margin-bottom: 2mm;">Sincerely,</p>
-            <div class="signature-space">
-              ${doc.includeSignatureLine ? '<div class="sig-line"></div>' : ""}
+        ${isLastPage ? `
+          ${doc.signatureDataUrl && !hasInlineSignatureSegment ? `
+            <div class="signed-execution-block" style="margin-top: auto; padding-top: 3mm; border-top: 1px dashed #dcd9d0; display: flex; justify-content: space-between; gap: 6mm; box-sizing: border-box; flex-shrink: 0;">
+              
+              <!-- Left: Issued by Senay Creatives -->
+              <div style="flex: 1; max-width: 48%;">
+                <p style="font-size: 7.8pt; font-weight: 700; text-transform: uppercase; color: #555555; letter-spacing: 0.04em; margin-bottom: 1.5mm;">
+                  Issued By · Senay Creatives
+                </p>
+                <p style="font-size: 8.5pt; color: #555555; margin-bottom: 1.5mm;">Sincerely,</p>
+                <div style="height: 12mm; display: flex; align-items: flex-end; margin-bottom: 1.5mm;">
+                  ${doc.includeSignatureLine ? '<div style="width: 50mm; border-bottom: 1px solid #1c2321;"></div>' : ""}
+                </div>
+                <div style="font-weight: 700; font-size: 9.5pt; color: #1c2321;">${doc.signerName || "Eyuel Kebede"}</div>
+                <div style="font-size: 8.5pt; color: #555555;">${doc.signerTitle || "Managing Director, Senay Creatives"}</div>
+                ${doc.signerEmail || doc.signerPhone ? `
+                  <div style="font-size: 8pt; color: #666666; margin-top: 0.8mm;">
+                    ${[doc.signerEmail, doc.signerPhone].filter(Boolean).join(" · ")}
+                  </div>
+                ` : ""}
+              </div>
+
+              <!-- Right: Accepted & Signed by Recipient -->
+              <div style="flex: 1; max-width: 48%;">
+                <p style="font-size: 7.8pt; font-weight: 700; text-transform: uppercase; color: #1f6f5c; letter-spacing: 0.04em; margin-bottom: 1.5mm;">
+                  Accepted & Signed by Recipient
+                </p>
+                <div style="height: 13mm; display: flex; align-items: flex-end; margin-bottom: 1.5mm;">
+                  <div style="display: flex; flex-direction: column;">
+                    <img src="${doc.signatureDataUrl}" alt="Signature of ${doc.recipientName}" class="e-sig-img" style="height: 12mm; max-width: 55mm; object-fit: contain; display: block; margin-bottom: 1mm;" />
+                    <div style="width: 55mm; border-bottom: 1px solid #1c2321;"></div>
+                  </div>
+                </div>
+                <div style="font-weight: 700; font-size: 9.5pt; color: #1c2321;">${doc.recipientName}</div>
+                ${doc.recipientOrg ? `<div style="font-size: 8.5pt; color: #555555;">${doc.recipientOrg}</div>` : ""}
+                <div style="margin-top: 1.5mm; display: inline-flex; align-items: center; gap: 1mm; background: #e6f4ea; border: 1px solid #ceead6; border-radius: 3px; padding: 0.6mm 2mm; font-size: 7.2pt; color: #137333; font-weight: 600;">
+                  <span>✓</span> <span>Verified Electronic Signature</span>
+                </div>
+                <div style="font-size: 7.2pt; color: #666666; margin-top: 0.8mm;">
+                  Signed: ${doc.signedAt ? new Date(doc.signedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : dateFormatted}${doc.signedByIp ? ` · IP: ${doc.signedByIp}` : ""}
+                </div>
+              </div>
+
             </div>
-            <div class="signer-name">${doc.signerName || "Eyuel Kebede"}</div>
-            <div class="signer-title">${doc.signerTitle || "Managing Director, Senay Creatives"}</div>
-            ${doc.signerEmail || doc.signerPhone ? `
-              <div class="signer-contact">
-                ${[doc.signerEmail, doc.signerPhone].filter(Boolean).join(" &nbsp;·&nbsp; ")}
+          ` : `
+            ${!doc.bodyMarkdown.includes("PARTY A") ? `
+              <div class="signoff">
+                <p style="margin-bottom: 2mm;">Sincerely,</p>
+                <div class="signature-space">
+                  ${doc.includeSignatureLine ? '<div class="sig-line"></div>' : ""}
+                </div>
+                <div class="signer-name">${doc.signerName || "Eyuel Kebede"}</div>
+                <div class="signer-title">${doc.signerTitle || "Managing Director, Senay Creatives"}</div>
+                ${doc.signerEmail || doc.signerPhone ? `
+                  <div class="signer-contact">
+                    ${[doc.signerEmail, doc.signerPhone].filter(Boolean).join(" &nbsp;·&nbsp; ")}
+                  </div>
+                ` : ""}
               </div>
             ` : ""}
-          </div>
+          `}
         ` : ""}
       </div>
 
@@ -796,6 +915,21 @@ export function renderA4LetterheadHtml(doc: ContractDocument): string {
     font-size: 8.2pt;
     color: #666666;
     margin-top: 1mm;
+  }
+  .e-sig-img {
+    height: 13mm !important;
+    max-height: 13mm !important;
+    max-width: 55mm !important;
+    object-fit: contain !important;
+    display: block !important;
+    margin-bottom: 1mm !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .party-b-signature-segment,
+  .signed-execution-block {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   /* FOOTER */

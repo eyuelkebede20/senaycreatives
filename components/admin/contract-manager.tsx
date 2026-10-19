@@ -4,7 +4,7 @@ import { useState, useTransition, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import {
-  TEMPLATES,
+  DEFAULT_TEMPLATES,
   BRAND_TOKENS,
   renderA4LetterheadHtml,
   renderEmailHtml,
@@ -17,6 +17,7 @@ import {
   type RecipientType,
   type RecipientOption,
   type UserSenderProfile,
+  type ContractTemplateItem,
 } from "@/lib/contracts-shared";
 import {
   saveContractAction,
@@ -24,13 +25,18 @@ import {
   sendContractEmailAction,
   sendSigningRequestAction,
   markAsPrintedAction,
+  saveTemplateAction,
+  resetTemplateAction,
+  deleteTemplateAction,
 } from "@/app/admin/contracts/actions";
+import { ContractTemplatesTab } from "./contract-templates-tab";
 
 interface Props {
   initialDocuments: ContractDocument[];
   recipientOptions: RecipientOption[];
   currentUserName?: string;
   currentSender?: UserSenderProfile;
+  initialTemplates?: ContractTemplateItem[];
 }
 
 export function ContractManager({
@@ -38,10 +44,30 @@ export function ContractManager({
   recipientOptions,
   currentUserName = "Eyuel Kebede",
   currentSender,
+  initialTemplates,
 }: Props) {
   const [documents, setDocuments] = useState<ContractDocument[]>(initialDocuments);
-  const [activeTab, setActiveTab] = useState<"composer" | "history">("composer");
+  const [templateList, setTemplateList] = useState<ContractTemplateItem[]>(
+    initialTemplates && initialTemplates.length > 0 ? initialTemplates : Object.values(DEFAULT_TEMPLATES),
+  );
+  const [activeTab, setActiveTab] = useState<"composer" | "history" | "templates">("composer");
+  const [activeEditingTemplateId, setActiveEditingTemplateId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  // Quick lookup dictionary for templates
+  const templatesMap = useMemo(() => {
+    const map: Record<string, ContractTemplateItem> = {};
+    for (const t of templateList) {
+      map[t.id] = t;
+    }
+    return map;
+  }, [templateList]);
+
+  // Modal state for saving current composer document as template
+  const [saveAsTemplateModalOpen, setSaveAsTemplateModalOpen] = useState(false);
+  const [saveAsTemplateMode, setSaveAsTemplateMode] = useState<"update" | "new">("update");
+  const [customTemplateName, setCustomTemplateName] = useState("");
+  const [customTemplateDesc, setCustomTemplateDesc] = useState("");
 
   // Document Editor State
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -68,9 +94,15 @@ export function ContractManager({
   const [date, setDate] = useState(() =>
     new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
   );
-  const [subject, setSubject] = useState(TEMPLATES.nda.defaultSubject);
-  const [salutation, setSalutation] = useState("Dear Recipient,");
-  const [bodyMarkdown, setBodyMarkdown] = useState(TEMPLATES.nda.defaultBody);
+  const [subject, setSubject] = useState(
+    () => initialTemplates?.find((t) => t.id === "nda")?.defaultSubject || DEFAULT_TEMPLATES.nda.defaultSubject,
+  );
+  const [salutation, setSalutation] = useState(
+    () => initialTemplates?.find((t) => t.id === "nda")?.defaultSalutation || "Dear Recipient,",
+  );
+  const [bodyMarkdown, setBodyMarkdown] = useState(
+    () => initialTemplates?.find((t) => t.id === "nda")?.defaultBody || DEFAULT_TEMPLATES.nda.defaultBody,
+  );
 
   const [signerName, setSignerName] = useState(currentSender?.name || currentUserName);
   const [signerTitle, setSignerTitle] = useState(currentSender?.title || "Managing Director, Senay Creatives");
@@ -78,25 +110,32 @@ export function ContractManager({
   const [signerPhone, setSignerPhone] = useState(currentSender?.phone || "+251 976 105 215");
   const [includeSignatureLine, setIncludeSignatureLine] = useState(true);
 
+  // E-signature and transmission state for loaded documents
+  const [signatureDataUrl, setSignatureDataUrl] = useState<string | undefined>(undefined);
+  const [signedAt, setSignedAt] = useState<string | undefined>(undefined);
+  const [signedByIp, setSignedByIp] = useState<string | undefined>(undefined);
+  const [signingToken, setSigningToken] = useState<string | undefined>(undefined);
+  const [signingTokenExpiresAt, setSigningTokenExpiresAt] = useState<string | undefined>(undefined);
+  const [sentAt, setSentAt] = useState<string | undefined>(undefined);
+  const [sentTo, setSentTo] = useState<string | undefined>(undefined);
+
   // Mobile responsiveness: toggle between Edit and Preview on small screens
   const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
 
   // UI state
   const [notice, setNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
-  const [previewZoom, setPreviewZoom] = useState<number>(85);
+  const [previewZoom, setPreviewZoom] = useState<number>(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      return 40;
+    }
+    return 85;
+  });
   const [previewMode, setPreviewMode] = useState<"visual" | "html">("visual");
   const [emailModalOpen, setEmailModalOpen] = useState(false);
   const [printModalOpen, setPrintModalOpen] = useState(false);
   const [sendTargetEmail, setSendTargetEmail] = useState("");
   const [historySearch, setHistorySearch] = useState("");
   const [historyStatusFilter, setHistoryStatusFilter] = useState<string>("all");
-
-  // Auto-fit preview zoom on mobile phone screens
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.innerWidth < 768) {
-      setPreviewZoom(40);
-    }
-  }, []);
 
   // Keep alert clearable
   useEffect(() => {
@@ -165,6 +204,13 @@ export function ContractManager({
       signerEmail,
       signerPhone,
       includeSignatureLine,
+      signatureDataUrl,
+      signedAt,
+      signedByIp,
+      signingToken,
+      signingTokenExpiresAt,
+      sentAt,
+      sentTo,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     }),
@@ -191,6 +237,13 @@ export function ContractManager({
       signerEmail,
       signerPhone,
       includeSignatureLine,
+      signatureDataUrl,
+      signedAt,
+      signedByIp,
+      signingToken,
+      signingTokenExpiresAt,
+      sentAt,
+      sentTo,
     ],
   );
 
@@ -201,7 +254,7 @@ export function ContractManager({
 
   // Switch template
   function applyTemplate(type: ContractDocType) {
-    const t = TEMPLATES[type];
+    const t = templatesMap[type] || DEFAULT_TEMPLATES[type] || DEFAULT_TEMPLATES.blank;
     setDocType(type);
     setTitle(`${t.name} — ${recipientOrg || recipientName || "Draft"}`);
     setSubject(t.defaultSubject);
@@ -226,8 +279,118 @@ export function ContractManager({
     // Adjust title & salutation
     const firstName = item.name.split(" ")[0];
     setSalutation(`Dear ${firstName},`);
-    setTitle(`${TEMPLATES[docType].name} — ${item.org || item.name}`);
+    const templateName = templatesMap[docType]?.name || DEFAULT_TEMPLATES[docType]?.name || docType;
+    setTitle(`${templateName} — ${item.org || item.name}`);
     setNotice({ type: "success", text: `Selected recipient: ${item.name} (${item.type})` });
+  }
+
+  // Template management actions
+  async function handleSaveTemplate(tpl: ContractTemplateItem): Promise<boolean> {
+    const res = await saveTemplateAction(tpl);
+    if (res.ok) {
+      setTemplateList((prev) => {
+        const idx = prev.findIndex((item) => item.id === res.template.id);
+        if (idx >= 0) {
+          const next = [...prev];
+          next[idx] = res.template;
+          return next;
+        }
+        return [...prev, res.template];
+      });
+      setNotice({ type: "success", text: `Template "${res.template.name}" saved successfully!` });
+      return true;
+    } else {
+      setNotice({ type: "error", text: res.error });
+      return false;
+    }
+  }
+
+  async function handleResetTemplate(id: string): Promise<boolean> {
+    const res = await resetTemplateAction(id);
+    if (res.ok) {
+      setTemplateList((prev) =>
+        prev.map((item) => (item.id === id ? res.template : item)),
+      );
+      setNotice({ type: "success", text: `Template "${res.template.name}" reset to system defaults.` });
+      return true;
+    } else {
+      setNotice({ type: "error", text: res.error });
+      return false;
+    }
+  }
+
+  async function handleDeleteTemplate(id: string): Promise<boolean> {
+    const res = await deleteTemplateAction(id);
+    if (res.ok) {
+      setTemplateList((prev) => prev.filter((item) => item.id !== id));
+      setNotice({ type: "success", text: "Custom template deleted successfully." });
+      return true;
+    } else {
+      setNotice({ type: "error", text: res.error });
+      return false;
+    }
+  }
+
+  function handleApplyTemplateToComposer(tpl: ContractTemplateItem) {
+    setDocType(tpl.id as ContractDocType);
+    setTitle(`${tpl.name} — ${recipientOrg || recipientName || "Draft"}`);
+    setSubject(tpl.defaultSubject);
+    setSalutation(tpl.defaultSalutation);
+    setBodyMarkdown(tpl.defaultBody);
+    setSignerTitle(tpl.defaultSignerTitle);
+    setActiveTab("composer");
+    setMobileView("edit");
+    setNotice({ type: "success", text: `Loaded "${tpl.name}" into Composer.` });
+  }
+
+  async function handleConfirmSaveAsTemplate() {
+    startTransition(async () => {
+      try {
+        if (saveAsTemplateMode === "update") {
+          const currentTpl = templatesMap[docType] || DEFAULT_TEMPLATES[docType];
+          if (!currentTpl) {
+            setNotice({ type: "error", text: "Selected template not found." });
+            return;
+          }
+          const updated: ContractTemplateItem = {
+            ...currentTpl,
+            defaultSubject: subject,
+            defaultSalutation: salutation,
+            defaultBody: bodyMarkdown,
+            defaultSignerTitle: signerTitle,
+            updatedAt: new Date().toISOString(),
+          };
+          const ok = await handleSaveTemplate(updated);
+          if (ok) {
+            setSaveAsTemplateModalOpen(false);
+          }
+        } else {
+          if (!customTemplateName.trim()) {
+            setNotice({ type: "error", text: "Please enter a template name." });
+            return;
+          }
+          const newTpl: ContractTemplateItem = {
+            id: "",
+            name: customTemplateName.trim(),
+            description: customTemplateDesc.trim() || `Custom template created from "${title}"`,
+            defaultSubject: subject,
+            defaultSalutation: salutation,
+            defaultBody: bodyMarkdown,
+            defaultSignerTitle: signerTitle,
+            isBuiltin: false,
+            isModified: false,
+            updatedAt: new Date().toISOString(),
+          };
+          const ok = await handleSaveTemplate(newTpl);
+          if (ok) {
+            setDocType(newTpl.id || customTemplateName.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_"));
+            setSaveAsTemplateModalOpen(false);
+          }
+        }
+      } catch (err) {
+        setNotice({ type: "error", text: err instanceof Error ? err.message : "Failed to save template." });
+      }
+    });
   }
 
   function handleSetCustomRecipient() {
@@ -272,6 +435,13 @@ export function ContractManager({
         signerEmail,
         signerPhone,
         includeSignatureLine,
+        signatureDataUrl,
+        signedAt,
+        signedByIp,
+        signingToken,
+        signingTokenExpiresAt,
+        sentAt,
+        sentTo,
       };
 
       const res = await saveContractAction(input);
@@ -306,7 +476,7 @@ export function ContractManager({
           refNumber,
           docType,
           format: "a4",
-          status: "printed",
+          status: status === "signed" ? "signed" : "printed",
           recipientType,
           recipientId: recipientId || undefined,
           recipientName,
@@ -323,6 +493,13 @@ export function ContractManager({
           signerEmail,
           signerPhone,
           includeSignatureLine,
+          signatureDataUrl,
+          signedAt,
+          signedByIp,
+          signingToken,
+          signingTokenExpiresAt,
+          sentAt,
+          sentTo,
         };
         const res = await saveContractAction(input);
         if (res.ok) {
@@ -332,12 +509,14 @@ export function ContractManager({
         }
       } else {
         await markAsPrintedAction(docId);
-        setStatus("printed");
+        if (status !== "signed") {
+          setStatus("printed");
+        }
       }
     });
   }
 
-  // Execute browser printing via dedicated popup window or iframe fallback
+  // Execute browser printing via dedicated popup window or robust hidden iframe fallback
   function executeBrowserPrint(customHtml?: string) {
     const htmlToPrint = customHtml || (format === "a4" ? renderedHtml : renderA4LetterheadHtml(currentDoc));
 
@@ -345,7 +524,7 @@ export function ContractManager({
     try {
       const win = window.open(
         "",
-        "SC_PRINT_POPUP",
+        "_blank",
         "width=860,height=960,top=40,left=100,toolbar=no,menubar=no,scrollbars=yes,status=no,resizable=yes",
       );
 
@@ -363,11 +542,33 @@ export function ContractManager({
       }
     } catch {}
 
-    // 2. Direct iframe fallback if window.open is restricted
-    const frame = document.getElementById("sc-direct-print-frame") as HTMLIFrameElement;
-    if (frame && frame.contentWindow) {
-      frame.contentWindow.focus();
-      frame.contentWindow.print();
+    // 2. Direct dynamic iframe fallback if window.open is restricted
+    try {
+      const existing = document.getElementById("sc-dynamic-print-frame");
+      if (existing) existing.remove();
+
+      const frame = document.createElement("iframe");
+      frame.id = "sc-dynamic-print-frame";
+      frame.style.position = "fixed";
+      frame.style.right = "0";
+      frame.style.bottom = "0";
+      frame.style.width = "0";
+      frame.style.height = "0";
+      frame.style.border = "0";
+      document.body.appendChild(frame);
+
+      const frameDoc = frame.contentWindow?.document;
+      if (frameDoc) {
+        frameDoc.open();
+        frameDoc.write(htmlToPrint);
+        frameDoc.close();
+        setTimeout(() => {
+          frame.contentWindow?.focus();
+          frame.contentWindow?.print();
+        }, 300);
+      }
+    } catch (e) {
+      console.error("Print fallback error:", e);
     }
   }
 
@@ -416,6 +617,13 @@ export function ContractManager({
         signerEmail,
         signerPhone,
         includeSignatureLine,
+        signatureDataUrl,
+        signedAt,
+        signedByIp,
+        signingToken,
+        signingTokenExpiresAt,
+        sentAt,
+        sentTo,
       };
 
       const saveRes = await saveContractAction(input);
@@ -482,6 +690,13 @@ export function ContractManager({
         signerEmail,
         signerPhone,
         includeSignatureLine: true,
+        signatureDataUrl,
+        signedAt,
+        signedByIp,
+        signingToken,
+        signingTokenExpiresAt,
+        sentAt,
+        sentTo,
       };
 
       const saveRes = await saveContractAction(input);
@@ -535,6 +750,13 @@ export function ContractManager({
     setSignerPhone(doc.signerPhone || currentSender?.phone || "+251 976 105 215");
     setIncludeSignatureLine(doc.includeSignatureLine ?? true);
     setRecipientSearchQuery(doc.recipientName || "");
+    setSignatureDataUrl(doc.signatureDataUrl);
+    setSignedAt(doc.signedAt);
+    setSignedByIp(doc.signedByIp);
+    setSigningToken(doc.signingToken);
+    setSigningTokenExpiresAt(doc.signingTokenExpiresAt);
+    setSentAt(doc.sentAt);
+    setSentTo(doc.sentTo);
 
     setActiveTab("composer");
     setNotice({ type: "success", text: `Loaded "${doc.title}" into composer.` });
@@ -558,12 +780,19 @@ export function ContractManager({
     setRecipientSearchQuery("");
     setSubject("Subject: Official Notice");
     setSalutation("Dear Sir/Madam,");
-    setBodyMarkdown(TEMPLATES.blank.defaultBody);
+    setBodyMarkdown(templatesMap.blank?.defaultBody || DEFAULT_TEMPLATES.blank.defaultBody);
     setSignerName(currentSender?.name || currentUserName);
     setSignerTitle(currentSender?.title || "Managing Director, Senay Creatives");
     setSignerEmail(currentSender?.email || "info@senaycreatives.com");
     setSignerPhone(currentSender?.phone || "+251 976 105 215");
     setIncludeSignatureLine(true);
+    setSignatureDataUrl(undefined);
+    setSignedAt(undefined);
+    setSignedByIp(undefined);
+    setSigningToken(undefined);
+    setSigningTokenExpiresAt(undefined);
+    setSentAt(undefined);
+    setSentTo(undefined);
     setNotice({ type: "success", text: "Started fresh document." });
   }
 
@@ -627,9 +856,12 @@ export function ContractManager({
         </div>
 
         {/* Global Tab Switcher */}
-        <div className="w-full sm:w-auto grid grid-cols-2 sm:flex sm:items-center gap-1.5 bg-paper-dim p-1 rounded-xl border border-line">
+        <div className="w-full sm:w-auto grid grid-cols-3 sm:flex sm:items-center gap-1.5 bg-paper-dim p-1 rounded-xl border border-line">
           <button
-            onClick={() => setActiveTab("composer")}
+            onClick={() => {
+              setActiveTab("composer");
+              setActiveEditingTemplateId(null);
+            }}
             className={cn(
               "px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-2",
               activeTab === "composer"
@@ -643,7 +875,24 @@ export function ContractManager({
             <span>Composer</span>
           </button>
           <button
-            onClick={() => setActiveTab("history")}
+            onClick={() => setActiveTab("templates")}
+            className={cn(
+              "px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-2",
+              activeTab === "templates"
+                ? "bg-ink text-paper shadow-sm"
+                : "text-ink-soft hover:text-ink hover:bg-paper",
+            )}
+          >
+            <svg className="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Templates ({templateList.length})</span>
+          </button>
+          <button
+            onClick={() => {
+              setActiveTab("history");
+              setActiveEditingTemplateId(null);
+            }}
             className={cn(
               "px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-2",
               activeTab === "history"
@@ -706,20 +955,49 @@ export function ContractManager({
       {/* TAB 1: COMPOSER & LIVE PREVIEW */}
       {activeTab === "composer" && (
         <div className="flex flex-col gap-4 sm:gap-6">
+          {/* Signed Document Notice Banner */}
+          {(status === "signed" || signatureDataUrl) && (
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-emerald-50 border border-emerald-300 rounded-2xl text-xs text-emerald-950 shadow-xs">
+              <div className="flex items-center gap-2.5">
+                <span className="flex size-7 items-center justify-center rounded-lg bg-emerald-600 text-white font-bold text-sm shadow-xs">
+                  ✍️
+                </span>
+                <div>
+                  <div className="font-bold text-emerald-900 text-sm">
+                    Verified Signed Contract
+                  </div>
+                  <div className="text-emerald-800">
+                    Electronically signed by <strong>{recipientName}</strong>
+                    {signedAt ? ` on ${new Date(signedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}` : ""}
+                    {signedByIp ? ` (IP: ${signedByIp})` : ""}.
+                    The verified signature is embedded and will appear in the signature segment at the bottom of the printed paper.
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => executeBrowserPrint(renderA4LetterheadHtml(currentDoc))}
+                className="px-3.5 py-1.5 rounded-xl bg-emerald-800 text-white font-semibold hover:bg-emerald-900 transition-colors flex items-center gap-1.5 shrink-0 shadow-xs"
+              >
+                <span>🖨️</span>
+                <span>Print Signed A4</span>
+              </button>
+            </div>
+          )}
+
           {/* Top Controls: Templates & Format Selection */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl border border-line bg-paper">
             {/* Template Selector Horizontal Scroll Chips */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 lg:pb-0 w-full lg:w-auto -mx-1 px-1">
               <span className="text-xs font-bold uppercase tracking-wider text-muted mr-1 shrink-0">Templates:</span>
-              {(Object.keys(TEMPLATES) as ContractDocType[]).map((key) => {
-                const item = TEMPLATES[key];
-                const active = docType === key;
+              {templateList.map((item) => {
+                const active = docType === item.id;
                 return (
                   <button
-                    key={key}
+                    key={item.id}
                     type="button"
                     onClick={() => {
-                      applyTemplate(key);
+                      applyTemplate(item.id as ContractDocType);
                       setMobileView("edit");
                     }}
                     className={cn(
@@ -734,6 +1012,31 @@ export function ContractManager({
                   </button>
                 );
               })}
+
+              {/* Quick action to edit active template */}
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveEditingTemplateId(docType);
+                  setActiveTab("templates");
+                }}
+                className="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-line bg-paper text-ink hover:bg-paper-dim flex items-center gap-1.5 shrink-0 transition-all ml-1 shadow-xs"
+                title={`Edit template definition for "${templatesMap[docType]?.name || docType}"`}
+              >
+                <svg className="size-3.5 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+                <span>Edit Template</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("templates")}
+                className="px-2.5 py-1.5 text-xs font-medium rounded-lg text-muted hover:text-ink shrink-0 transition-all whitespace-nowrap"
+                title="Manage all templates in the library"
+              >
+                All templates ({templateList.length}) →
+              </button>
             </div>
 
             {/* Format Toggle (A4 vs Email) & New Blank */}
@@ -1365,6 +1668,23 @@ This document shall be governed by and interpreted pursuant to the laws of the F
 
                 <button
                   type="button"
+                  disabled={isPending}
+                  onClick={() => {
+                    setCustomTemplateName(`${title} Template`);
+                    setCustomTemplateDesc(`Custom template created from "${title}"`);
+                    setSaveAsTemplateModalOpen(true);
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-line bg-paper text-xs sm:text-sm font-semibold text-ink hover:border-ink hover:bg-paper-dim transition-colors shadow-xs"
+                  title="Save current letter as a reusable template in the template library"
+                >
+                  <svg className="size-4 shrink-0 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
+                  </svg>
+                  <span>Save as Template</span>
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => setMobileView("preview")}
                   className="lg:hidden inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-line bg-paper-dim text-xs font-semibold text-ink hover:border-ink transition-colors"
                 >
@@ -1522,7 +1842,21 @@ This document shall be governed by and interpreted pursuant to the laws of the F
         </div>
       )}
 
-      {/* TAB 2: SAVED DOCUMENTS & MAIL HISTORY */}
+      {/* TAB 2: TEMPLATES MANAGEMENT & EDITOR */}
+      {activeTab === "templates" && (
+        <ContractTemplatesTab
+          templates={templateList}
+          onApplyToComposer={handleApplyTemplateToComposer}
+          onSaveTemplate={handleSaveTemplate}
+          onResetTemplate={handleResetTemplate}
+          onDeleteTemplate={handleDeleteTemplate}
+          currentSender={currentSender}
+          activeEditingTemplateId={activeEditingTemplateId}
+          onCloseEditor={() => setActiveEditingTemplateId(null)}
+        />
+      )}
+
+      {/* TAB 3: SAVED DOCUMENTS & MAIL HISTORY */}
       {activeTab === "history" && (
         <div className="flex flex-col gap-4 bg-paper rounded-2xl border border-line p-5 shadow-sm">
           {/* Filter Bar */}
@@ -1668,7 +2002,7 @@ This document shall be governed by and interpreted pursuant to the laws of the F
                         </td>
                         <td className="py-3.5 px-3">
                           <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-paper-dim border border-line text-ink-soft">
-                            {TEMPLATES[doc.docType]?.name || doc.docType}
+                            {templatesMap[doc.docType]?.name || DEFAULT_TEMPLATES[doc.docType]?.name || doc.docType}
                           </span>
                         </td>
                         <td className="py-3.5 px-3">
@@ -1910,6 +2244,137 @@ This document shall be governed by and interpreted pursuant to the laws of the F
                   <span>Print (A4)</span>
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SAVE AS TEMPLATE MODAL */}
+      {saveAsTemplateModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg bg-paper rounded-2xl border border-line p-6 shadow-2xl">
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="font-display text-lg font-bold text-ink">Save as Template</h3>
+                <p className="mt-1 text-xs text-muted">
+                  Save current letter text and structure to the templates library for future reuse.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSaveAsTemplateModalOpen(false)}
+                className="text-muted hover:text-ink text-sm p-1"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              {/* Radio options: Update current vs Create new */}
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-muted">Save Target:</label>
+                <div className="grid grid-cols-1 gap-2">
+                  <label
+                    className={cn(
+                      "flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all",
+                      saveAsTemplateMode === "update"
+                        ? "border-ink bg-paper-dim"
+                        : "border-line bg-paper hover:border-ink/50",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="saveTarget"
+                      checked={saveAsTemplateMode === "update"}
+                      onChange={() => setSaveAsTemplateMode("update")}
+                      className="mt-0.5 text-ink focus:ring-ink"
+                    />
+                    <div>
+                      <div className="text-xs font-semibold text-ink">
+                        Update active template: &ldquo;{templatesMap[docType]?.name || docType}&rdquo;
+                      </div>
+                      <div className="text-[11px] text-muted mt-0.5">
+                        Overwrites default clauses and body for future documents using this template.
+                      </div>
+                    </div>
+                  </label>
+
+                  <label
+                    className={cn(
+                      "flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all",
+                      saveAsTemplateMode === "new"
+                        ? "border-ink bg-paper-dim"
+                        : "border-line bg-paper hover:border-ink/50",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="saveTarget"
+                      checked={saveAsTemplateMode === "new"}
+                      onChange={() => setSaveAsTemplateMode("new")}
+                      className="mt-0.5 text-ink focus:ring-ink"
+                    />
+                    <div>
+                      <div className="text-xs font-semibold text-ink">
+                        Create a brand new custom template
+                      </div>
+                      <div className="text-[11px] text-muted mt-0.5">
+                        Adds a new entry to the templates selector and library.
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              {saveAsTemplateMode === "new" && (
+                <>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-ink-soft">Template Name *</label>
+                    <input
+                      type="text"
+                      value={customTemplateName}
+                      onChange={(e) => setCustomTemplateName(e.target.value)}
+                      placeholder="e.g. Strategic Partnership Agreement"
+                      className="w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-ink-soft">Short Description</label>
+                    <input
+                      type="text"
+                      value={customTemplateDesc}
+                      onChange={(e) => setCustomTemplateDesc(e.target.value)}
+                      placeholder="When and how to use this template..."
+                      className="w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+                    />
+                  </div>
+                </>
+              )}
+
+              <div className="p-3 rounded-xl bg-paper-dim border border-line text-xs text-muted space-y-1">
+                <div><strong>Subject:</strong> {subject || title}</div>
+                <div><strong>Salutation:</strong> {salutation}</div>
+                <div><strong>Signer Title:</strong> {signerTitle}</div>
+                <div><strong>Body length:</strong> {bodyMarkdown.split("\n").length} lines ({bodyMarkdown.length} characters)</div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-center justify-end gap-3 border-t border-line pt-4">
+              <button
+                type="button"
+                onClick={() => setSaveAsTemplateModalOpen(false)}
+                className="px-4 py-2 text-sm font-medium rounded-xl border border-line text-ink-soft hover:bg-paper-dim"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={handleConfirmSaveAsTemplate}
+                className="px-5 py-2 text-sm font-semibold rounded-xl bg-ink text-white hover:bg-neutral-800 transition-colors disabled:opacity-50"
+              >
+                {isPending ? "Saving..." : "Save Template"}
+              </button>
             </div>
           </div>
         </div>

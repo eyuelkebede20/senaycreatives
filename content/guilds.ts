@@ -20,6 +20,7 @@ export const ROLE_TO_GUILD: Record<string, Guild> = {
   "product-designer": "design",
   "digital-marketer": "smm",
   videographer: "video",
+  cameraman: "video",
   editor: "editing",
   designer: "design",
   "content-creator": "content",

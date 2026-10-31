@@ -35,7 +35,7 @@ export function ApplicantEmails({ applicationId }: { applicationId: string }) {
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-paper p-6">
+    <div className="rounded-xl border border-line bg-paper-dim/60 p-4 sm:p-5">
       <h2 className="font-display text-lg font-semibold">Send an email</h2>
       <p className="mt-1 text-sm text-muted">Uses the branded templates. Each send is recorded in the notes.</p>
       <div className="mt-4 flex flex-wrap gap-2">

@@ -49,7 +49,7 @@ export async function SiteFooter() {
           <h2 className="text-xs font-semibold tracking-widest text-muted uppercase">{t.footer.getInTouch}</h2>
           <ul className="mt-4 space-y-2 text-sm">
             <li>
-              <a href={`mailto:${site.email}`} className="text-ink-soft hover:text-ink">
+              <a href={`mailto:${site.email}`} className="text-ink-soft hover:text-ink break-all">
                 {site.email}
               </a>
             </li>

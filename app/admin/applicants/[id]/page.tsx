@@ -42,7 +42,7 @@ export default async function ApplicantDetailPage({ params }: { params: Promise<
     .orderBy(desc(applicationNotes.createdAt));
 
   return (
-    <main className="flex-1">
+    <div className="flex-1">
       <Container className="py-10">
         <Link href="/admin/applicants" className="text-sm text-muted hover:text-ink">
           ← Back to pipeline
@@ -124,7 +124,7 @@ export default async function ApplicantDetailPage({ params }: { params: Promise<
           </section>
         </div>
       </Container>
-    </main>
+    </div>
   );
 }
 

@@ -1024,6 +1024,14 @@ export function renderEmailHtml(doc: ContractDocument, opts?: { signingUrl?: str
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${doc.subject || doc.title || "Senay Creatives"}</title>
+<style>
+  @media only screen and (max-width: 620px) {
+    .sc-email-card { width: 100% !important; max-width: 100% !important; border-radius: 4px !important; }
+    .sc-email-stack { display: block !important; width: 100% !important; text-align: left !important; box-sizing: border-box !important; }
+    .sc-email-contact { text-align: left !important; margin-top: 10px !important; }
+    .sc-email-pad { padding: 18px 16px !important; }
+  }
+</style>
 </head>
 <body style="margin:0; padding:0; background-color:#f2f2f0;">
 
@@ -1031,17 +1039,17 @@ export function renderEmailHtml(doc: ContractDocument, opts?: { signingUrl?: str
   <tr>
     <td align="center" style="padding:24px 12px;">
 
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:600px; background-color:#ffffff; font-family:'Segoe UI', Helvetica, Arial, sans-serif; border: 1px solid #dcd9d0; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.06);">
+      <table role="presentation" width="600" class="sc-email-card" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:600px; background-color:#ffffff; font-family:'Segoe UI', Helvetica, Arial, sans-serif; border: 1px solid #dcd9d0; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.06);">
 
         <!-- ============ HEADER ============ -->
         <tr>
-          <td style="padding:24px 28px 16px 28px; border-bottom:4px solid #1f6f5c;">
+          <td class="sc-email-pad" style="padding:24px 28px 16px 28px; border-bottom:4px solid #1f6f5c;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td align="left" valign="middle" style="font-size:24px; font-weight:700; color:#1c2321; font-family:'Segoe UI', Helvetica, Arial, sans-serif;">
+                <td class="sc-email-stack" align="left" valign="middle" style="font-size:24px; font-weight:700; color:#1c2321; font-family:'Segoe UI', Helvetica, Arial, sans-serif;">
                   <a href="https://${BRAND_TOKENS.website}" style="color:#1c2321; text-decoration:none;"><img src="${BRAND_TOKENS.logoUrl}" alt="SenayCreatives logo" height="36" style="height:36px; width:auto; border:0; vertical-align:middle;">&nbsp;<span style="vertical-align:middle;">Senay<span style="color:#1f6f5c;">Creatives</span></span></a>
                 </td>
-                <td align="right" valign="middle" style="font-size:12px; line-height:19px; color:#555555; font-family:'Segoe UI', Helvetica, Arial, sans-serif;">
+                <td class="sc-email-stack sc-email-contact" align="right" valign="middle" style="font-size:12px; line-height:19px; color:#555555; font-family:'Segoe UI', Helvetica, Arial, sans-serif;">
                   <span style="color:#1f6f5c;">&#9742;</span>&nbsp;<a href="tel:${BRAND_TOKENS.phonePrimary.replace(/\s+/g, '')}" style="color:#555555; text-decoration:none;">${BRAND_TOKENS.phonePrimary}</a><br>
                   <span style="color:#1f6f5c;">&#9742;</span>&nbsp;<a href="tel:${BRAND_TOKENS.phoneSecondary.replace(/\s+/g, '')}" style="color:#555555; text-decoration:none;">${BRAND_TOKENS.phoneSecondary}</a><br>
                   <span style="color:#1f6f5c;">&#9993;</span>&nbsp;<a href="mailto:${BRAND_TOKENS.email}" style="color:#555555; text-decoration:none;">${BRAND_TOKENS.email}</a>
@@ -1053,7 +1061,7 @@ export function renderEmailHtml(doc: ContractDocument, opts?: { signingUrl?: str
 
         <!-- ============ BODY ============ -->
         <tr>
-          <td style="padding:28px; font-size:15px; line-height:24px; color:#1c2321; font-family:'Segoe UI', Helvetica, Arial, sans-serif;">
+          <td class="sc-email-pad" style="padding:28px; font-size:15px; line-height:24px; color:#1c2321; font-family:'Segoe UI', Helvetica, Arial, sans-serif;">
             
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px; border-bottom:1px dashed #dcd9d0; padding-bottom:12px;">
               <tr>
@@ -1131,7 +1139,7 @@ export function renderEmailHtml(doc: ContractDocument, opts?: { signingUrl?: str
 
         <!-- ============ FOOTER ============ -->
         <tr>
-          <td style="background-color:#16201d; padding:22px 28px; font-size:13px; line-height:23px; color:#d9e0dc; font-family:'Segoe UI', Helvetica, Arial, sans-serif;">
+          <td class="sc-email-pad" style="background-color:#16201d; padding:22px 28px; font-size:13px; line-height:23px; color:#d9e0dc; font-family:'Segoe UI', Helvetica, Arial, sans-serif;">
             <p style="margin:0 0 6px 0; font-size:15px; font-weight:700; color:#ffffff;">Senay Creatives</p>
             <p style="margin:0;"><span style="color:#6fcfb5;">&#9906;</span>&nbsp; Addis Ababa, Ethiopia</p>
             <p style="margin:0;">

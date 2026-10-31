@@ -124,18 +124,48 @@ export function ContractManager({
 
   // UI state
   const [notice, setNotice] = useState<{ type: "success" | "error"; text: string } | null>(null);
-  const [previewZoom, setPreviewZoom] = useState<number>(() => {
-    if (typeof window !== "undefined" && window.innerWidth < 768) {
-      return 40;
-    }
-    return 85;
-  });
+  const [previewZoom, setPreviewZoom] = useState<number>(85);
+  const [printZoom, setPrintZoom] = useState<number>(75);
   const [previewMode, setPreviewMode] = useState<"visual" | "html">("visual");
   const [emailModalOpen, setEmailModalOpen] = useState(false);
   const [printModalOpen, setPrintModalOpen] = useState(false);
   const [sendTargetEmail, setSendTargetEmail] = useState("");
   const [historySearch, setHistorySearch] = useState("");
   const [historyStatusFilter, setHistoryStatusFilter] = useState<string>("all");
+
+  // Calibrate preview zoom to fit mobile viewports smoothly on mount, resize & format switch
+  useEffect(() => {
+    function computeOptimalZoom() {
+      if (typeof window === "undefined") return;
+      const w = window.innerWidth;
+      if (w < 640) {
+        // Fits comfortably within mobile screen minus padding
+        const available = Math.max(260, w - 44);
+        const base = format === "a4" ? 794 : 620;
+        const fitZoom = Math.min(100, Math.max(30, Math.floor((available / base) * 100)));
+        setPreviewZoom(fitZoom);
+      } else if (w < 1024) {
+        setPreviewZoom(format === "a4" ? 55 : 70);
+      } else {
+        setPreviewZoom(85);
+      }
+    }
+    computeOptimalZoom();
+    window.addEventListener("resize", computeOptimalZoom);
+    return () => window.removeEventListener("resize", computeOptimalZoom);
+  }, [format]);
+
+  // Calibrate print modal zoom for mobile
+  useEffect(() => {
+    if (printModalOpen && typeof window !== "undefined") {
+      if (window.innerWidth < 640) {
+        const available = Math.max(260, window.innerWidth - 48);
+        setPrintZoom(Math.min(100, Math.max(30, Math.floor((available / 794) * 100))));
+      } else {
+        setPrintZoom(75);
+      }
+    }
+  }, [printModalOpen]);
 
   // Keep alert clearable
   useEffect(() => {
@@ -856,37 +886,37 @@ export function ContractManager({
         </div>
 
         {/* Global Tab Switcher */}
-        <div className="w-full sm:w-auto grid grid-cols-3 sm:flex sm:items-center gap-1.5 bg-paper-dim p-1 rounded-xl border border-line">
+        <div className="w-full sm:w-auto grid grid-cols-3 sm:flex sm:items-center gap-1 sm:gap-1.5 bg-paper-dim p-1 rounded-xl border border-line">
           <button
             onClick={() => {
               setActiveTab("composer");
               setActiveEditingTemplateId(null);
             }}
             className={cn(
-              "px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-2",
+              "px-2 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-1.5 sm:gap-2",
               activeTab === "composer"
-                ? "bg-ink text-paper shadow-sm"
+                ? "bg-ink text-paper shadow-sm font-semibold"
                 : "text-ink-soft hover:text-ink hover:bg-paper",
             )}
           >
-            <svg className="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="size-3.5 sm:size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
             </svg>
-            <span>Composer</span>
+            <span className="truncate">Composer</span>
           </button>
           <button
             onClick={() => setActiveTab("templates")}
             className={cn(
-              "px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-2",
+              "px-2 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-1.5 sm:gap-2",
               activeTab === "templates"
-                ? "bg-ink text-paper shadow-sm"
+                ? "bg-ink text-paper shadow-sm font-semibold"
                 : "text-ink-soft hover:text-ink hover:bg-paper",
             )}
           >
-            <svg className="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="size-3.5 sm:size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            <span>Templates ({templateList.length})</span>
+            <span className="truncate">Templates ({templateList.length})</span>
           </button>
           <button
             onClick={() => {
@@ -894,16 +924,17 @@ export function ContractManager({
               setActiveEditingTemplateId(null);
             }}
             className={cn(
-              "px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-2",
+              "px-2 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center justify-center gap-1.5 sm:gap-2",
               activeTab === "history"
-                ? "bg-ink text-paper shadow-sm"
+                ? "bg-ink text-paper shadow-sm font-semibold"
                 : "text-ink-soft hover:text-ink hover:bg-paper",
             )}
           >
-            <svg className="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="size-3.5 sm:size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
             </svg>
-            <span>Documents ({documents.length})</span>
+            <span className="hidden sm:inline">Documents ({documents.length})</span>
+            <span className="sm:hidden truncate">Docs ({documents.length})</span>
           </button>
         </div>
       </div>
@@ -1617,12 +1648,12 @@ This document shall be governed by and interpreted pursuant to the laws of the F
               </div>
 
               {/* Action Buttons Bar */}
-              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 border-t border-line pt-4 mt-1">
+              <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4 mt-1">
                 <button
                   type="button"
                   disabled={isPending}
                   onClick={handleSaveDraft}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-ink text-paper text-xs sm:text-sm font-semibold hover:bg-neutral-800 transition-colors disabled:opacity-50 shadow-xs"
+                  className="flex-1 sm:flex-initial min-w-[130px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-ink text-paper text-xs sm:text-sm font-semibold hover:bg-neutral-800 transition-colors disabled:opacity-50 shadow-xs"
                 >
                   <svg className="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
@@ -1634,7 +1665,7 @@ This document shall be governed by and interpreted pursuant to the laws of the F
                   type="button"
                   disabled={isPending}
                   onClick={handleOpenSendModal}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-ink text-white text-xs sm:text-sm font-semibold hover:bg-neutral-800 transition-colors shadow-xs"
+                  className="flex-1 sm:flex-initial min-w-[130px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-ink text-white text-xs sm:text-sm font-semibold hover:bg-neutral-800 transition-colors shadow-xs"
                 >
                   <svg className="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
@@ -1646,7 +1677,7 @@ This document shall be governed by and interpreted pursuant to the laws of the F
                   type="button"
                   disabled={isPending}
                   onClick={handleRequestSignature}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-ink bg-paper text-ink text-xs sm:text-sm font-semibold hover:bg-ink hover:text-white transition-colors shadow-xs"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-ink bg-paper text-ink text-xs sm:text-sm font-semibold hover:bg-ink hover:text-white transition-colors shadow-xs"
                   title="Send dedicated signing invitation with touchscreen signature pad"
                 >
                   <span>✍️</span>
@@ -1657,7 +1688,7 @@ This document shall be governed by and interpreted pursuant to the laws of the F
                   type="button"
                   disabled={isPending}
                   onClick={handlePrint}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-line bg-paper text-xs sm:text-sm font-semibold text-ink hover:border-ink hover:bg-paper-dim transition-colors"
+                  className="flex-1 sm:flex-initial min-w-[120px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-line bg-paper text-xs sm:text-sm font-semibold text-ink hover:border-ink hover:bg-paper-dim transition-colors"
                   title="Open print view or save as PDF"
                 >
                   <svg className="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1674,7 +1705,7 @@ This document shall be governed by and interpreted pursuant to the laws of the F
                     setCustomTemplateDesc(`Custom template created from "${title}"`);
                     setSaveAsTemplateModalOpen(true);
                   }}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-line bg-paper text-xs sm:text-sm font-semibold text-ink hover:border-ink hover:bg-paper-dim transition-colors shadow-xs"
+                  className="flex-1 sm:flex-initial min-w-[140px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-line bg-paper text-xs sm:text-sm font-semibold text-ink hover:border-ink hover:bg-paper-dim transition-colors shadow-xs"
                   title="Save current letter as a reusable template in the template library"
                 >
                   <svg className="size-4 shrink-0 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1686,13 +1717,13 @@ This document shall be governed by and interpreted pursuant to the laws of the F
                 <button
                   type="button"
                   onClick={() => setMobileView("preview")}
-                  className="lg:hidden inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-line bg-paper-dim text-xs font-semibold text-ink hover:border-ink transition-colors"
+                  className="w-full lg:hidden inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-line bg-paper-dim text-xs font-semibold text-ink hover:border-ink transition-colors"
                 >
                   <svg className="size-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                   </svg>
-                  <span>Preview</span>
+                  <span>View Live Preview</span>
                 </button>
 
                 <button
@@ -1757,22 +1788,32 @@ This document shall be governed by and interpreted pursuant to the laws of the F
                 </div>
 
                 <div className="flex items-center gap-2 sm:gap-3">
-                  {/* Zoom controller - visible on phone and desktop! */}
+                  {/* Zoom controller - responsive fit on phone & desktop */}
                   <div className="flex items-center gap-1 text-xs text-muted">
                     <span className="hidden sm:inline">Zoom:</span>
                     {[
-                      { label: "Fit", val: 40 },
-                      { label: "60%", val: 60 },
-                      { label: "80%", val: 80 },
-                      { label: "100%", val: 100 },
-                    ].map((z) => (
+                      {
+                        label: "Fit",
+                        action: () => {
+                          if (typeof window === "undefined") return;
+                          const w = window.innerWidth;
+                          const available = w < 640 ? Math.max(260, w - 44) : Math.min(760, w * 0.5);
+                          const base = format === "a4" ? 794 : 620;
+                          setPreviewZoom(Math.min(100, Math.max(30, Math.floor((available / base) * 100))));
+                        },
+                        active: false,
+                      },
+                      { label: "50%", action: () => setPreviewZoom(50), active: previewZoom === 50 },
+                      { label: "75%", action: () => setPreviewZoom(75), active: previewZoom === 75 },
+                      { label: "100%", action: () => setPreviewZoom(100), active: previewZoom === 100 },
+                    ].map((z, idx) => (
                       <button
-                        key={z.val}
+                        key={idx}
                         type="button"
-                        onClick={() => setPreviewZoom(z.val)}
+                        onClick={z.action}
                         className={cn(
                           "px-2 py-0.5 rounded text-[11px] font-medium transition-colors",
-                          previewZoom === z.val ? "bg-ink text-paper font-semibold shadow-xs" : "hover:text-ink bg-paper-dim",
+                          z.active ? "bg-ink text-paper font-semibold shadow-xs" : "hover:text-ink bg-paper-dim",
                         )}
                       >
                         {z.label}
@@ -1810,30 +1851,40 @@ This document shall be governed by and interpreted pursuant to the laws of the F
               <div className="w-full rounded-2xl border border-line bg-[#e8e8e6] p-2 sm:p-6 overflow-auto max-h-[85vh] flex justify-center touch-pan-x">
                 {previewMode === "visual" ? (
                   <div
+                    className="relative shrink-0 flex justify-center"
                     style={{
-                      transform: `scale(${previewZoom / 100})`,
-                      transformOrigin: "top center",
-                      transition: "transform 0.15s ease",
+                      width: `${Math.round((format === "a4" ? 794 : 620) * (previewZoom / 100))}px`,
+                      height: `${Math.round((format === "a4" ? getDocumentPageCount(currentDoc) * 1190 + 60 : 740) * (previewZoom / 100))}px`,
+                      overflow: "hidden",
                     }}
-                    className="shrink-0"
                   >
-                    <iframe
-                      title="Letterhead Preview"
-                      srcDoc={renderedHtml}
+                    <div
                       style={{
-                        height: format === "a4" ? `${getDocumentPageCount(currentDoc) * 315 + 20}mm` : "720px",
+                        width: format === "a4" ? "794px" : "620px",
+                        transform: `scale(${previewZoom / 100})`,
+                        transformOrigin: "top left",
+                        transition: "transform 0.15s ease",
                       }}
-                      className={cn(
-                        "transition-all border-0",
-                        format === "a4"
-                          ? "w-[210mm] bg-transparent rounded-none"
-                          : "w-[620px] rounded-xl bg-white shadow-xl",
-                      )}
-                    />
+                      className="shrink-0"
+                    >
+                      <iframe
+                        title="Letterhead Preview"
+                        srcDoc={renderedHtml}
+                        style={{
+                          height: format === "a4" ? `${getDocumentPageCount(currentDoc) * 315 + 20}mm` : "720px",
+                        }}
+                        className={cn(
+                          "transition-all border-0",
+                          format === "a4"
+                            ? "w-[210mm] bg-transparent rounded-none"
+                            : "w-[620px] rounded-xl bg-white shadow-xl",
+                        )}
+                      />
+                    </div>
                   </div>
                 ) : (
                   <div className="w-full bg-[#15140f] text-[#dcd9d0] p-4 rounded-xl font-mono text-xs overflow-x-auto max-h-[750px]">
-                    <pre className="whitespace-pre-wrap">{renderedHtml}</pre>
+                    <pre className="whitespace-pre-wrap break-all">{renderedHtml}</pre>
                   </div>
                 )}
               </div>
@@ -2130,18 +2181,18 @@ This document shall be governed by and interpreted pursuant to the laws of the F
                 />
               </div>
 
-              <div className="p-3 rounded-xl bg-paper-dim border border-line text-xs text-ink-soft space-y-1">
+              <div className="p-3 rounded-xl bg-paper-dim border border-line text-xs text-ink-soft space-y-1 break-all">
                 <div><strong>Sender:</strong> Senay Creatives &lt;{BRAND_TOKENS.email}&gt;</div>
                 <div><strong>Format:</strong> Branded Responsive HTML Letterhead</div>
                 <div><strong>Jurisdiction:</strong> Addis Ababa, Ethiopia</div>
               </div>
             </div>
 
-            <div className="mt-6 flex items-center justify-end gap-3 border-t border-line pt-4">
+            <div className="mt-6 flex flex-wrap items-center justify-end gap-2 sm:gap-3 border-t border-line pt-4">
               <button
                 type="button"
                 onClick={() => setEmailModalOpen(false)}
-                className="px-4 py-2 text-sm font-medium rounded-xl border border-line text-ink-soft hover:bg-paper-dim"
+                className="flex-1 sm:flex-initial px-4 py-2 text-sm font-medium rounded-xl border border-line text-ink-soft hover:bg-paper-dim text-center"
               >
                 Cancel
               </button>
@@ -2149,7 +2200,7 @@ This document shall be governed by and interpreted pursuant to the laws of the F
                 type="button"
                 disabled={isPending}
                 onClick={handleSendEmail}
-                className="px-5 py-2 text-sm font-semibold rounded-xl bg-ink text-white hover:bg-neutral-800 transition-colors disabled:opacity-50 flex items-center gap-2"
+                className="flex-1 sm:flex-initial px-5 py-2 text-sm font-semibold rounded-xl bg-ink text-white hover:bg-neutral-800 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isPending ? "Sending..." : "Send Now"}
               </button>
@@ -2163,32 +2214,32 @@ This document shall be governed by and interpreted pursuant to the laws of the F
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 sm:p-4 backdrop-blur-sm overflow-y-auto">
           <div className="w-full max-w-4xl bg-paper rounded-2xl border border-line shadow-2xl overflow-hidden flex flex-col max-h-[96vh] my-auto">
             {/* Header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-line bg-paper">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 px-3 sm:px-6 py-3 border-b border-line bg-paper">
               <div className="flex items-center gap-2">
-                <span className="flex size-7 items-center justify-center rounded-lg bg-ink text-paper text-sm">
+                <span className="flex size-7 items-center justify-center rounded-lg bg-ink text-paper text-sm shrink-0">
                   🖨️
                 </span>
                 <div>
-                  <h3 className="font-display text-base sm:text-lg font-bold text-ink">
+                  <h3 className="font-display text-sm sm:text-lg font-bold text-ink">
                     A4 Print & PDF Preview
                   </h3>
-                  <div className="flex items-center gap-2 text-[11px] text-muted">
+                  <div className="flex items-center gap-1.5 text-[11px] text-muted">
                     <span className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded font-medium border border-emerald-200">
-                      ✓ Fits Exactly in 1 Page
+                      ✓ Fits In A4
                     </span>
-                    <span className="hidden sm:inline">• Footer locked to base</span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 ml-auto">
                 <button
                   type="button"
                   onClick={() => executeBrowserPrint()}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-ink text-paper text-xs sm:text-sm font-semibold hover:bg-neutral-800 transition-colors shadow-sm"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-ink text-paper text-xs sm:text-sm font-semibold hover:bg-neutral-800 transition-colors shadow-sm"
                 >
                   <span>🖨️</span>
-                  <span>Print Now / Save PDF</span>
+                  <span className="hidden xs:inline">Print / Save PDF</span>
+                  <span className="xs:hidden">Print</span>
                 </button>
                 <button
                   type="button"
@@ -2204,21 +2255,31 @@ This document shall be governed by and interpreted pursuant to the laws of the F
             {/* Document preview container */}
             <div className="flex-1 overflow-auto bg-[#e8e8e6] p-2 sm:p-6 flex justify-center items-start min-h-[350px]">
               <div
+                className="relative shrink-0 flex justify-center"
                 style={{
-                  transform: typeof window !== "undefined" && window.innerWidth < 640 ? "scale(0.42)" : "scale(0.75)",
-                  transformOrigin: "top center",
+                  width: `${Math.round(794 * (printZoom / 100))}px`,
+                  height: `${Math.round((getDocumentPageCount(currentDoc) * 1190 + 60) * (printZoom / 100))}px`,
+                  overflow: "hidden",
                 }}
-                className="shrink-0"
               >
-                <iframe
-                  id="sc-direct-print-frame"
-                  title="Print Preview Frame"
-                  srcDoc={format === "a4" ? renderedHtml : renderA4LetterheadHtml(currentDoc)}
+                <div
                   style={{
-                    height: `${getDocumentPageCount(currentDoc) * 315 + 20}mm`,
+                    width: "794px",
+                    transform: `scale(${printZoom / 100})`,
+                    transformOrigin: "top left",
                   }}
-                  className="w-[210mm] bg-transparent border-0"
-                />
+                  className="shrink-0"
+                >
+                  <iframe
+                    id="sc-direct-print-frame"
+                    title="Print Preview Frame"
+                    srcDoc={format === "a4" ? renderedHtml : renderA4LetterheadHtml(currentDoc)}
+                    style={{
+                      height: `${getDocumentPageCount(currentDoc) * 315 + 20}mm`,
+                    }}
+                    className="w-[210mm] bg-transparent border-0"
+                  />
+                </div>
               </div>
             </div>
 

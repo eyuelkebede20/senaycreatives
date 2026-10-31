@@ -71,7 +71,7 @@ export default function SignPage({ params }: { params: Promise<{ token: string }
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.strokeStyle = "#15140f";
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 3.5;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
   }, [pageState]);
@@ -205,26 +205,26 @@ export default function SignPage({ params }: { params: Promise<{ token: string }
   return (
     <Shell>
       {/* Document summary card */}
-      <div className="rounded-2xl border border-[#dcd9d0] bg-white p-6 mb-6 shadow-sm">
-        <div className="flex items-start justify-between gap-4 mb-4">
+      <div className="rounded-2xl border border-[#dcd9d0] bg-white p-4 sm:p-6 mb-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#6f6e66] mb-1">
               Signing request from Senay Creatives
             </p>
-            <h2 className="text-xl font-bold text-[#15140f] leading-snug">{doc?.title}</h2>
+            <h2 className="text-lg sm:text-xl font-bold text-[#15140f] leading-snug">{doc?.title}</h2>
             {doc?.subject && <p className="text-sm text-[#45443d] mt-1">{doc.subject}</p>}
           </div>
-          <span className="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+          <span className="self-start sm:self-auto shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
             Awaiting signature
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm border-t border-[#dcd9d0] pt-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm border-t border-[#dcd9d0] pt-4">
           <div>
             <p className="text-xs text-[#6f6e66] font-medium">Signing party</p>
             <p className="font-semibold text-[#15140f]">{doc?.recipientName}</p>
             {doc?.recipientOrg && <p className="text-[#45443d]">{doc.recipientOrg}</p>}
-            <p className="text-[#6f6e66]">{doc?.recipientEmail}</p>
+            <p className="text-[#6f6e66] break-all">{doc?.recipientEmail}</p>
           </div>
           <div>
             <p className="text-xs text-[#6f6e66] font-medium">Issued by</p>
@@ -236,7 +236,7 @@ export default function SignPage({ params }: { params: Promise<{ token: string }
         {doc?.bodyMarkdown && (
           <div className="mt-4 pt-4 border-t border-[#dcd9d0]">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#6f6e66] mb-2">Document Content</p>
-            <div className="max-h-60 overflow-y-auto p-4 rounded-xl bg-[#f4f3ee] border border-[#dcd9d0] text-xs sm:text-sm text-[#15140f] leading-relaxed whitespace-pre-wrap font-sans">
+            <div className="max-h-60 overflow-y-auto p-3.5 sm:p-4 rounded-xl bg-[#f4f3ee] border border-[#dcd9d0] text-xs sm:text-sm text-[#15140f] leading-relaxed whitespace-pre-wrap font-sans">
               {doc.bodyMarkdown}
             </div>
           </div>
@@ -253,7 +253,7 @@ export default function SignPage({ params }: { params: Promise<{ token: string }
       </div>
 
       {/* Signature canvas */}
-      <div className="rounded-2xl border border-[#dcd9d0] bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-[#dcd9d0] bg-white p-4 sm:p-6 shadow-sm">
         <div className="flex items-center justify-between mb-3">
           <div>
             <h3 className="font-semibold text-[#15140f]">Draw your signature</h3>

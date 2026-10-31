@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import {
   DEFAULT_TEMPLATES,
@@ -44,10 +44,30 @@ export function ContractTemplatesTab({
   });
 
   const [previewZoom, setPreviewZoom] = useState<number>(75);
+  const [mobileTab, setMobileTab] = useState<"form" | "preview">("form");
   const [previewWithSampleData, setPreviewWithSampleData] = useState<boolean>(true);
   const [isSaving, setIsSaving] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Dynamically calibrate preview zoom to fit mobile viewports
+  useEffect(() => {
+    function computeOptimalZoom() {
+      if (typeof window === "undefined") return;
+      const w = window.innerWidth;
+      if (w < 640) {
+        const available = Math.max(260, w - 44);
+        setPreviewZoom(Math.min(100, Math.max(30, Math.floor((available / 794) * 100))));
+      } else if (w < 1024) {
+        setPreviewZoom(55);
+      } else {
+        setPreviewZoom(75);
+      }
+    }
+    computeOptimalZoom();
+    window.addEventListener("resize", computeOptimalZoom);
+    return () => window.removeEventListener("resize", computeOptimalZoom);
+  }, []);
 
   // Sync if activeEditingTemplateId prop changes from parent
   const [prevActiveId, setPrevActiveId] = useState(activeEditingTemplateId);
@@ -303,10 +323,46 @@ Signature: ______________________    Date: ____________`,
           </div>
         </div>
 
+        {/* Mobile View Toggle visible on < lg */}
+        <div className="lg:hidden flex items-center p-1 bg-paper-dim rounded-xl border border-line mb-4">
+          <button
+            type="button"
+            onClick={() => setMobileTab("form")}
+            className={cn(
+              "flex-1 py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5",
+              mobileTab === "form" ? "bg-ink text-paper shadow-sm" : "text-ink-soft hover:text-ink",
+            )}
+          >
+            <svg className="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <span>1. Edit Fields</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileTab("preview")}
+            className={cn(
+              "flex-1 py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5",
+              mobileTab === "preview" ? "bg-ink text-paper shadow-sm" : "text-ink-soft hover:text-ink",
+            )}
+          >
+            <svg className="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <span>2. Live A4 Preview</span>
+          </button>
+        </div>
+
         {/* Editor Main Content: Form + Live Preview */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT: Template Form Fields (6 cols) */}
-          <div className="lg:col-span-6 flex flex-col gap-4 bg-paper rounded-2xl border border-line p-4 sm:p-5 shadow-sm">
+          <div
+            className={cn(
+              "lg:col-span-6 flex flex-col gap-4 bg-paper rounded-2xl border border-line p-4 sm:p-5 shadow-sm",
+              mobileTab === "preview" && "hidden lg:flex",
+            )}
+          >
             <div className="border-b border-line pb-3">
               <h3 className="font-display text-sm font-bold uppercase tracking-wider text-muted">
                 Template Configuration
@@ -485,8 +541,13 @@ Signature: ______________________    Date: ____________`,
           </div>
 
           {/* RIGHT: Live A4 Letterhead Preview (6 cols) */}
-          <div className="lg:col-span-6 flex flex-col gap-3 sticky top-4">
-            <div className="flex items-center justify-between p-3 rounded-xl border border-line bg-paper">
+          <div
+            className={cn(
+              "lg:col-span-6 flex flex-col gap-3 sticky top-4",
+              mobileTab === "form" && "hidden lg:flex",
+            )}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-line bg-paper">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold uppercase tracking-wider text-muted">A4 Letterhead Preview</span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-paper-dim border border-line text-muted">
@@ -525,20 +586,28 @@ Signature: ______________________    Date: ____________`,
             </div>
 
             {/* Preview Viewport Container */}
-            <div className="overflow-x-auto p-4 sm:p-6 rounded-2xl border border-line bg-[#d8d8d4] min-h-[500px] max-h-[820px] overflow-y-auto flex justify-center shadow-inner">
+            <div className="overflow-x-auto p-2 sm:p-6 rounded-2xl border border-line bg-[#d8d8d4] min-h-[500px] max-h-[820px] overflow-y-auto flex justify-center shadow-inner touch-pan-x">
               <div
+                className="relative shrink-0 flex justify-center"
                 style={{
-                  transform: `scale(${previewZoom / 100})`,
-                  transformOrigin: "top center",
-                  width: "210mm",
-                  marginBottom: previewZoom < 100 ? `-${(100 - previewZoom) * 2.8}mm` : 0,
+                  width: `${Math.round(794 * (previewZoom / 100))}px`,
+                  overflow: "hidden",
                 }}
-                className="transition-transform duration-150"
               >
                 <div
-                  dangerouslySetInnerHTML={{ __html: previewHtml }}
-                  className="shadow-2xl rounded-sm overflow-hidden"
-                />
+                  style={{
+                    width: "794px",
+                    transform: `scale(${previewZoom / 100})`,
+                    transformOrigin: "top left",
+                    transition: "transform 0.15s ease",
+                  }}
+                  className="shrink-0"
+                >
+                  <div
+                    dangerouslySetInnerHTML={{ __html: previewHtml }}
+                    className="shadow-2xl rounded-sm overflow-hidden"
+                  />
+                </div>
               </div>
             </div>
           </div>

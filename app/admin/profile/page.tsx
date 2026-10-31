@@ -15,7 +15,7 @@ export default async function ProfilePage() {
   });
 
   return (
-    <main className="flex-1">
+    <div className="flex-1">
       <Container className="py-10">
         <h1 className="font-display text-3xl font-semibold">Your profile</h1>
         <p className="mt-1 text-sm text-muted">
@@ -28,6 +28,6 @@ export default async function ProfilePage() {
           />
         </div>
       </Container>
-    </main>
+    </div>
   );
 }

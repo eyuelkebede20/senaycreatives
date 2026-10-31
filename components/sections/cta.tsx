@@ -20,7 +20,7 @@ export async function CallToAction() {
               </Button>
               <a
                 href={`mailto:${site.email}`}
-                className="inline-flex h-11 items-center justify-center rounded-full border border-paper/25 px-5 text-sm font-medium text-paper transition-colors hover:bg-paper/10"
+                className="inline-flex h-11 max-w-full items-center justify-center rounded-full border border-paper/25 px-5 text-sm font-medium text-paper transition-colors hover:bg-paper/10 truncate"
               >
                 {site.email}
               </a>

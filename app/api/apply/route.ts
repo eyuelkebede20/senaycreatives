@@ -57,6 +57,19 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Please check your CV.", fields: { cv: [cvError ?? "Attach your CV"] } }, { status: 400 });
   }
 
+  // Verify PDF magic bytes (%PDF-) to prevent disguised/polyglot file uploads
+  try {
+    const magicHeader = Buffer.from(await cv.slice(0, 5).arrayBuffer()).toString("utf-8");
+    if (!magicHeader.startsWith("%PDF-")) {
+      return NextResponse.json(
+        { error: "Please check your CV.", fields: { cv: ["File is not a valid PDF document."] } },
+        { status: 400 },
+      );
+    }
+  } catch {
+    return NextResponse.json({ error: "Failed to read the CV file." }, { status: 400 });
+  }
+
   let cvPath: string;
   try {
     cvPath = await saveCv(cv, data.roleSlug);

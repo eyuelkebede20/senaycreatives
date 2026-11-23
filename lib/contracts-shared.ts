@@ -307,6 +307,17 @@ We look forward to partnering with your team to bring this vision to life.`,
 /** Active templates alias for backward compatibility */
 export const TEMPLATES: Record<string, ContractTemplateItem> = DEFAULT_TEMPLATES;
 
+/** Escape HTML special characters to prevent Cross-Site Scripting (XSS). */
+export function escapeHtml(str: string | null | undefined): string {
+  if (!str) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
 /** Convert Markdown-like text to clean HTML paragraphs, headers, and bullet lists. */
 export function formatBodyToHtml(markdown: string, doc?: ContractDocument): string {
   if (!markdown) return "";
@@ -377,15 +388,15 @@ export function formatBodyToHtml(markdown: string, doc?: ContractDocument): stri
           <div style="display: flex; align-items: flex-end; gap: 4mm; margin-bottom: 1.5mm; flex-wrap: wrap;">
             <span style="font-weight: 700; font-size: 8.5pt; color: ${BRAND_TOKENS.ink}; margin-bottom: 2mm;">Signature:</span>
             <div style="display: flex; flex-direction: column; align-items: flex-start;">
-              <img src="${doc.signatureDataUrl}" alt="Signature of ${doc.recipientName}" class="e-sig-img" style="height: 13mm; max-width: 55mm; object-fit: contain; display: block; margin-bottom: 1mm;" />
+              <img src="${doc.signatureDataUrl}" alt="Signature of ${escapeHtml(doc.recipientName)}" class="e-sig-img" style="height: 13mm; max-width: 55mm; object-fit: contain; display: block; margin-bottom: 1mm;" />
               <div style="width: 55mm; border-bottom: 1px solid ${BRAND_TOKENS.ink};"></div>
             </div>
             <div style="margin-left: 2mm; font-size: 8.5pt; color: #333333; margin-bottom: 2mm;">
-              <strong>Date:</strong> ${signedDateStr}
+              <strong>Date:</strong> ${escapeHtml(signedDateStr)}
             </div>
           </div>
           <div style="display: inline-flex; align-items: center; gap: 1.5mm; background: #e6f4ea; border: 1px solid #ceead6; border-radius: 3px; padding: 0.8mm 2.5mm; font-size: 7.5pt; color: #137333; font-weight: 600;">
-            <span>✓</span> <span>Verified Electronic Signature</span> &nbsp;·&nbsp; <span>${signedTimestampStr}</span>${doc.signedByIp ? ` &nbsp;·&nbsp; <span>IP: ${doc.signedByIp}</span>` : ""}
+            <span>✓</span> <span>Verified Electronic Signature</span> &nbsp;·&nbsp; <span>${escapeHtml(signedTimestampStr)}</span>${doc.signedByIp ? ` &nbsp;·&nbsp; <span>IP: ${escapeHtml(doc.signedByIp)}</span>` : ""}
           </div>
         </div>
       `);
@@ -542,21 +553,21 @@ export function renderA4LetterheadHtml(doc: ContractDocument): string {
       <div class="lh-body">
         ${isFirstPage ? `
           <div class="meta-bar">
-            <div class="date">${dateFormatted}</div>
-            ${doc.refNumber ? `<div class="meta-ref">Ref: ${doc.refNumber}</div>` : ""}
+            <div class="date">${escapeHtml(dateFormatted)}</div>
+            ${doc.refNumber ? `<div class="meta-ref">Ref: ${escapeHtml(doc.refNumber)}</div>` : ""}
           </div>
           <div class="recipient">
-            <strong>${doc.recipientName || "Valued Recipient"}</strong><br>
-            ${doc.recipientOrg ? `${doc.recipientOrg}<br>` : ""}
-            ${doc.recipientAddress ? `${doc.recipientAddress}<br>` : ""}
-            ${doc.recipientEmail ? `${doc.recipientEmail}` : ""}
+            <strong>${escapeHtml(doc.recipientName || "Valued Recipient")}</strong><br>
+            ${doc.recipientOrg ? `${escapeHtml(doc.recipientOrg)}<br>` : ""}
+            ${doc.recipientAddress ? `${escapeHtml(doc.recipientAddress)}<br>` : ""}
+            ${doc.recipientEmail ? `${escapeHtml(doc.recipientEmail)}` : ""}
           </div>
-          ${doc.subject ? `<div class="subject">${doc.subject}</div>` : ""}
-          ${doc.salutation ? `<div class="salutation">${doc.salutation}</div>` : ""}
+          ${doc.subject ? `<div class="subject">${escapeHtml(doc.subject)}</div>` : ""}
+          ${doc.salutation ? `<div class="salutation">${escapeHtml(doc.salutation)}</div>` : ""}
         ` : `
           <div class="continuation-bar">
-            <span class="cont-title">${doc.subject || doc.title || "Official Document"} <em>(Continued)</em></span>
-            ${doc.refNumber ? `<span class="cont-ref">Ref: ${doc.refNumber}</span>` : ""}
+            <span class="cont-title">${escapeHtml(doc.subject || doc.title || "Official Document")} <em>(Continued)</em></span>
+            ${doc.refNumber ? `<span class="cont-ref">Ref: ${escapeHtml(doc.refNumber)}</span>` : ""}
           </div>
         `}
 
@@ -577,11 +588,11 @@ export function renderA4LetterheadHtml(doc: ContractDocument): string {
                 <div style="height: 12mm; display: flex; align-items: flex-end; margin-bottom: 1.5mm;">
                   ${doc.includeSignatureLine ? '<div style="width: 50mm; border-bottom: 1px solid #1c2321;"></div>' : ""}
                 </div>
-                <div style="font-weight: 700; font-size: 9.5pt; color: #1c2321;">${doc.signerName || "Eyuel Kebede"}</div>
-                <div style="font-size: 8.5pt; color: #555555;">${doc.signerTitle || "Managing Director, Senay Creatives"}</div>
+                <div style="font-weight: 700; font-size: 9.5pt; color: #1c2321;">${escapeHtml(doc.signerName || "Eyuel Kebede")}</div>
+                <div style="font-size: 8.5pt; color: #555555;">${escapeHtml(doc.signerTitle || "Managing Director, Senay Creatives")}</div>
                 ${doc.signerEmail || doc.signerPhone ? `
                   <div style="font-size: 8pt; color: #666666; margin-top: 0.8mm;">
-                    ${[doc.signerEmail, doc.signerPhone].filter(Boolean).join(" · ")}
+                    ${[escapeHtml(doc.signerEmail), escapeHtml(doc.signerPhone)].filter(Boolean).join(" · ")}
                   </div>
                 ` : ""}
               </div>
@@ -593,17 +604,17 @@ export function renderA4LetterheadHtml(doc: ContractDocument): string {
                 </p>
                 <div style="height: 13mm; display: flex; align-items: flex-end; margin-bottom: 1.5mm;">
                   <div style="display: flex; flex-direction: column;">
-                    <img src="${doc.signatureDataUrl}" alt="Signature of ${doc.recipientName}" class="e-sig-img" style="height: 12mm; max-width: 55mm; object-fit: contain; display: block; margin-bottom: 1mm;" />
+                    <img src="${doc.signatureDataUrl}" alt="Signature of ${escapeHtml(doc.recipientName)}" class="e-sig-img" style="height: 12mm; max-width: 55mm; object-fit: contain; display: block; margin-bottom: 1mm;" />
                     <div style="width: 55mm; border-bottom: 1px solid #1c2321;"></div>
                   </div>
                 </div>
-                <div style="font-weight: 700; font-size: 9.5pt; color: #1c2321;">${doc.recipientName}</div>
-                ${doc.recipientOrg ? `<div style="font-size: 8.5pt; color: #555555;">${doc.recipientOrg}</div>` : ""}
+                <div style="font-weight: 700; font-size: 9.5pt; color: #1c2321;">${escapeHtml(doc.recipientName)}</div>
+                ${doc.recipientOrg ? `<div style="font-size: 8.5pt; color: #555555;">${escapeHtml(doc.recipientOrg)}</div>` : ""}
                 <div style="margin-top: 1.5mm; display: inline-flex; align-items: center; gap: 1mm; background: #e6f4ea; border: 1px solid #ceead6; border-radius: 3px; padding: 0.6mm 2mm; font-size: 7.2pt; color: #137333; font-weight: 600;">
                   <span>✓</span> <span>Verified Electronic Signature</span>
                 </div>
                 <div style="font-size: 7.2pt; color: #666666; margin-top: 0.8mm;">
-                  Signed: ${doc.signedAt ? new Date(doc.signedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : dateFormatted}${doc.signedByIp ? ` · IP: ${doc.signedByIp}` : ""}
+                  Signed: ${escapeHtml(doc.signedAt ? new Date(doc.signedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : dateFormatted)}${doc.signedByIp ? ` · IP: ${escapeHtml(doc.signedByIp)}` : ""}
                 </div>
               </div>
 
@@ -615,11 +626,11 @@ export function renderA4LetterheadHtml(doc: ContractDocument): string {
                 <div class="signature-space">
                   ${doc.includeSignatureLine ? '<div class="sig-line"></div>' : ""}
                 </div>
-                <div class="signer-name">${doc.signerName || "Eyuel Kebede"}</div>
-                <div class="signer-title">${doc.signerTitle || "Managing Director, Senay Creatives"}</div>
+                <div class="signer-name">${escapeHtml(doc.signerName || "Eyuel Kebede")}</div>
+                <div class="signer-title">${escapeHtml(doc.signerTitle || "Managing Director, Senay Creatives")}</div>
                 ${doc.signerEmail || doc.signerPhone ? `
                   <div class="signer-contact">
-                    ${[doc.signerEmail, doc.signerPhone].filter(Boolean).join(" &nbsp;·&nbsp; ")}
+                    ${[escapeHtml(doc.signerEmail), escapeHtml(doc.signerPhone)].filter(Boolean).join(" &nbsp;·&nbsp; ")}
                   </div>
                 ` : ""}
               </div>
@@ -1023,7 +1034,7 @@ export function renderEmailHtml(doc: ContractDocument, opts?: { signingUrl?: str
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${doc.subject || doc.title || "Senay Creatives"}</title>
+<title>${escapeHtml(doc.subject || doc.title || "Senay Creatives")}</title>
 <style>
   @media only screen and (max-width: 620px) {
     .sc-email-card { width: 100% !important; max-width: 100% !important; border-radius: 4px !important; }
@@ -1066,14 +1077,14 @@ export function renderEmailHtml(doc: ContractDocument, opts?: { signingUrl?: str
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px; border-bottom:1px dashed #dcd9d0; padding-bottom:12px;">
               <tr>
                 <td align="left" style="font-size:13px; font-weight:600; color:#333333;">
-                  ${dateFormatted}
+                  ${escapeHtml(dateFormatted)}
                 </td>
-                ${doc.refNumber ? `<td align="right" style="font-size:11px; font-family:monospace; color:#666666; text-transform:uppercase;">Ref: ${doc.refNumber}</td>` : ""}
+                ${doc.refNumber ? `<td align="right" style="font-size:11px; font-family:monospace; color:#666666; text-transform:uppercase;">Ref: ${escapeHtml(doc.refNumber)}</td>` : ""}
               </tr>
             </table>
 
-            ${doc.subject ? `<h2 style="margin:0 0 16px 0; font-size:18px; font-weight:700; color:#1c2321; line-height:1.4;">${doc.subject}</h2>` : ""}
-            ${doc.salutation ? `<p style="margin:0 0 14px 0; font-weight:600; font-size:15px;">${doc.salutation}</p>` : ""}
+            ${doc.subject ? `<h2 style="margin:0 0 16px 0; font-size:18px; font-weight:700; color:#1c2321; line-height:1.4;">${escapeHtml(doc.subject)}</h2>` : ""}
+            ${doc.salutation ? `<p style="margin:0 0 14px 0; font-weight:600; font-size:15px;">${escapeHtml(doc.salutation)}</p>` : ""}
 
             <div style="color:#333333;">
               ${bodyHtml}
@@ -1111,9 +1122,9 @@ export function renderEmailHtml(doc: ContractDocument, opts?: { signingUrl?: str
                 ? `
             <div style="margin-top:24px; padding:16px 20px; background-color:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px;">
               <p style="margin:0 0 8px 0; font-size:12px; font-weight:700; color:#15803d; text-transform:uppercase; letter-spacing:0.05em;">
-                ✓ Electronically Signed by ${doc.recipientName}
+                ✓ Electronically Signed by ${escapeHtml(doc.recipientName)}
               </p>
-              <img src="${doc.signatureDataUrl}" alt="Signature of ${doc.recipientName}" style="max-height:50px; display:block; margin:6px 0;" />
+              <img src="${doc.signatureDataUrl}" alt="Signature of ${escapeHtml(doc.recipientName)}" style="max-height:50px; display:block; margin:6px 0;" />
               <p style="margin:4px 0 0 0; font-size:11px; color:#166534;">
                 Timestamp: ${new Date(doc.signedAt).toLocaleString("en-GB")}
               </p>
@@ -1125,11 +1136,11 @@ export function renderEmailHtml(doc: ContractDocument, opts?: { signingUrl?: str
             ${!doc.bodyMarkdown.includes("PARTY A") ? `
             <div style="margin-top:28px; padding-top:16px; border-top:1px solid #dcd9d0;">
               <p style="margin:0 0 4px 0; font-size:14px; color:#555555;">Best regards,</p>
-              <p style="margin:0; font-weight:700; font-size:15px; color:#1c2321;">${doc.signerName || "Eyuel Kebede"}</p>
-              <p style="margin:0; font-size:13px; color:#555555;">${doc.signerTitle || "Managing Director, Senay Creatives"}</p>
+              <p style="margin:0; font-weight:700; font-size:15px; color:#1c2321;">${escapeHtml(doc.signerName || "Eyuel Kebede")}</p>
+              <p style="margin:0; font-size:13px; color:#555555;">${escapeHtml(doc.signerTitle || "Managing Director, Senay Creatives")}</p>
               ${doc.signerEmail || doc.signerPhone ? `
                 <p style="margin:4px 0 0 0; font-size:12px; color:#666666;">
-                  ${[doc.signerEmail, doc.signerPhone].filter(Boolean).join(" &nbsp;·&nbsp; ")}
+                  ${[escapeHtml(doc.signerEmail), escapeHtml(doc.signerPhone)].filter(Boolean).join(" &nbsp;·&nbsp; ")}
                 </p>
               ` : ""}
             </div>

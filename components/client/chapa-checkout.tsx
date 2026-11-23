@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PACKAGES } from "@/content/packages";
+import { completeCheckoutAction } from "@/app/checkout/actions";
 
 export function ChapaCheckout({ submissionId, clientName }: { submissionId: string; clientName: string }) {
   const [selectedPackage, setSelectedPackage] = useState(PACKAGES[1].slug);
@@ -13,24 +14,14 @@ export function ChapaCheckout({ submissionId, clientName }: { submissionId: stri
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/webhooks/chapa", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          submissionId,
-          packageSlug: selectedPackage,
-          status: "success",
-          txRef: `simulated_tx_${Date.now()}`
-        })
-      });
-      const data = await res.json();
-      if (data.ok) {
+      const res = await completeCheckoutAction(submissionId, selectedPackage);
+      if (res.ok) {
         setSuccess(true);
       } else {
-        setError(data.error || "Payment failed");
+        setError(res.error || "Payment failed");
       }
-    } catch (err) {
-      setError("Network error");
+    } catch {
+      setError("An unexpected error occurred. Please try again.");
     } finally {
       setLoading(false);
     }

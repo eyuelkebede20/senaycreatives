@@ -8,9 +8,9 @@ export const metadata: Metadata = { title: "Sign in", robots: { index: false, fo
 export const dynamic = "force-dynamic";
 
 // Only allow same-origin internal redirects (e.g. "/admin/boards"), never an
-// external URL or protocol-relative "//evil.com".
+// external URL, backslash-prefixed, or protocol-relative "//evil.com".
 function safeNext(raw: string | undefined): string {
-  if (raw && raw.startsWith("/") && !raw.startsWith("//")) return raw;
+  if (raw && raw.startsWith("/") && !raw.startsWith("//") && !raw.includes("\\")) return raw;
   return "/admin";
 }
 

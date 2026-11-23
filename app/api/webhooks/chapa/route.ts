@@ -1,23 +1,52 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { db } from "@/lib/db";
-import { clients, subscriptions, creditLedger, submissions, packages } from "@/db/schema";
-import { sendEmail, sendNotification } from "@/lib/mailer";
+import { clients, subscriptions, creditLedger, submissions, packages, packageSlugEnum } from "@/db/schema";
+import { sendEmail } from "@/lib/mailer";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    
-    // In a real integration, we would verify the Chapa signature using crypto and our secret key.
-    // For this implementation, we accept the JSON payload simulating the successful payment.
-    const { submissionId, packageSlug, status, txRef } = body;
-    
+    const rawBody = await req.text();
+    const signature =
+      req.headers.get("x-chapa-signature") ||
+      req.headers.get("chapa-signature");
+
+    const webhookSecret = process.env.CHAPA_WEBHOOK_SECRET;
+
+    // Cryptographic signature verification (defense against forged payment callbacks)
+    if (!webhookSecret) {
+      console.error("CHAPA_WEBHOOK_SECRET is not configured on server.");
+      return NextResponse.json({ ok: false, error: "Webhook not configured." }, { status: 503 });
+    }
+
+    if (!signature) {
+      return NextResponse.json({ ok: false, error: "Missing signature header." }, { status: 401 });
+    }
+
+    const expectedSignature = createHmac("sha256", webhookSecret).update(rawBody).digest("hex");
+    const sigBuffer = Buffer.from(signature);
+    const expectedBuffer = Buffer.from(expectedSignature);
+
+    if (sigBuffer.length !== expectedBuffer.length || !timingSafeEqual(sigBuffer, expectedBuffer)) {
+      return NextResponse.json({ ok: false, error: "Invalid webhook signature." }, { status: 401 });
+    }
+
+    let body: any;
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return NextResponse.json({ ok: false, error: "Invalid JSON payload." }, { status: 400 });
+    }
+
+    const { submissionId, packageSlug, status } = body;
+
     if (status !== "success") {
       return NextResponse.json({ ok: false, error: "Payment not successful" }, { status: 400 });
     }
 
-    if (!submissionId) {
-      return NextResponse.json({ ok: false, error: "Missing submissionId" }, { status: 400 });
+    if (!submissionId || !/^[0-9a-f-]{36}$/i.test(submissionId)) {
+      return NextResponse.json({ ok: false, error: "Invalid or missing submissionId" }, { status: 400 });
     }
 
     // 1. Look up the submission
@@ -49,25 +78,25 @@ export async function POST(req: Request) {
         .returning();
       client = newClient;
     } else {
-      // Ensure status is active
       await db().update(clients).set({ status: "active" }).where(eq(clients.id, client.id));
     }
 
     // 4. Create the Subscription and deposit credits
-    // In our simplified package model, we'll assign credits based on the package.
-    // For safety, default to 15 credits if the package isn't found in DB.
     let grantedCredits = 15;
-    let dbPackageId = null;
-    
-    if (packageSlug) {
-      const [pkg] = await db().select().from(packages).where(eq(packages.slug, packageSlug)).limit(1);
+    let dbPackageId: string | null = null;
+
+    if (packageSlug && (packageSlugEnum.enumValues as readonly string[]).includes(packageSlug)) {
+      const [pkg] = await db()
+        .select()
+        .from(packages)
+        .where(eq(packages.slug, packageSlug as (typeof packageSlugEnum.enumValues)[number]))
+        .limit(1);
       if (pkg) {
         dbPackageId = pkg.id;
         grantedCredits = pkg.monthlyCredits ?? 15;
       }
     }
 
-    // Check if a subscription already exists to be idempotent
     const [existingSub] = await db()
       .select()
       .from(subscriptions)
@@ -78,7 +107,7 @@ export async function POST(req: Request) {
       const now = new Date();
       const nextMonth = new Date(now);
       nextMonth.setMonth(nextMonth.getMonth() + 1);
-      
+
       const minTerm = new Date(now);
       minTerm.setMonth(minTerm.getMonth() + 3);
 
@@ -92,22 +121,21 @@ export async function POST(req: Request) {
         minTermEndsAt: minTerm,
       });
 
-      // 5. Deposit the first month of credits
       await db().insert(creditLedger).values({
         clientId: client.id,
         delta: grantedCredits,
         reason: "period_grant",
-        // System deposit has no createdBy (null)
       });
-      
-      // Send a welcome email
+
       try {
         await sendEmail({
           to: client.contactEmail,
           subject: "Payment Received - Welcome to SenayCreatives!",
           text: `Hi ${client.name},\n\nYour payment was successful and your subscription is now active with ${grantedCredits} credits deposited to your account.\n\nWe look forward to working with you!\n\nBest,\nThe SenayCreatives Team`,
         });
-      } catch (e) {}
+      } catch (e) {
+        console.warn("Could not send email notification:", e);
+      }
     }
 
     return NextResponse.json({ ok: true, clientId: client.id });

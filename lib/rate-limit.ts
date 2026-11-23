@@ -33,11 +33,24 @@ function prune(now: number) {
   for (const [k, b] of buckets) if (now >= b.resetAt) buckets.delete(k);
 }
 
-/** Best-effort client IP from the usual proxy headers. */
+/** Best-effort client IP, prioritizing Cloudflare's trusted cf-connecting-ip. */
 export function clientIp(req: Request): string {
+  const cfIp = req.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp && isValidIp(cfIp)) return cfIp;
+
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  if (realIp && isValidIp(realIp)) return realIp;
+
   const xff = req.headers.get("x-forwarded-for");
-  if (xff) return xff.split(",")[0]!.trim();
-  return req.headers.get("x-real-ip") ?? "unknown";
+  if (xff) {
+    const first = xff.split(",")[0]?.trim();
+    if (first && isValidIp(first)) return first;
+  }
+  return "unknown";
+}
+
+export function isValidIp(ip: string): boolean {
+  return ip.length <= 45 && /^[0-9a-fA-F:.]+$/.test(ip);
 }
 
 /** Standard 429 JSON response with a Retry-After header. */

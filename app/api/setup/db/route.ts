@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
+import { timingSafeEqual } from "node:crypto";
 import { db } from "@/lib/db";
 
 // SETUP_SECRET-gated, READ-ONLY prod-DB diagnostics. The schema-mutation
@@ -26,8 +27,18 @@ const errInfo = (e: unknown) => {
 export async function GET(req: Request) {
   const expected = process.env.SETUP_SECRET;
   const url = new URL(req.url);
-  const secret = url.searchParams.get("secret") ?? "";
-  if (!expected || secret !== expected) {
+  const secret =
+    req.headers.get("x-setup-secret") ||
+    req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ||
+    (url.searchParams.get("secret") ?? "");
+
+  const isValid =
+    expected &&
+    secret &&
+    expected.length === secret.length &&
+    timingSafeEqual(Buffer.from(expected), Buffer.from(secret));
+
+  if (!isValid) {
     return NextResponse.json({ ok: false, error: "Setup is disabled or the secret is wrong." }, { status: 403 });
   }
 

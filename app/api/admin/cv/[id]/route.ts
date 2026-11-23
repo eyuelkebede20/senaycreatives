@@ -6,9 +6,13 @@ import { applications } from "@/db/schema";
 import { getSessionUser } from "@/lib/auth";
 
 // Streams an applicant's CV. The edge proxy only checks cookie presence, so we
-// validate the session here too — CVs are personal data, don't leak them.
+// validate the session and manager/admin role here too — CVs are personal data, don't leak them.
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await getSessionUser())) return new Response("Authentication required.", { status: 401 });
+  const user = await getSessionUser();
+  if (!user) return new Response("Authentication required.", { status: 401 });
+  if (user.role !== "admin" && user.role !== "manager") {
+    return new Response("Forbidden.", { status: 403 });
+  }
   const { id } = await params;
 
   let row;

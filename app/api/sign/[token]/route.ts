@@ -2,12 +2,20 @@ import { NextRequest, NextResponse } from "next/server";
 import { getContractBySigningToken, markContractSigned } from "@/lib/contracts";
 import { sendEmail, sendNotification } from "@/lib/mailer";
 import { signingConfirmation } from "@/lib/email-templates";
+import { rateLimit, clientIp, tooMany } from "@/lib/rate-limit";
 
 type Params = { params: Promise<{ token: string }> };
 
 /** GET /api/sign/[token] — validate token and return safe document metadata for the signing page */
-export async function GET(_req: NextRequest, { params }: Params) {
+export async function GET(req: NextRequest, { params }: Params) {
+  const ip = clientIp(req);
+  const rl = rateLimit(`sign:get:${ip}`, 30, 60 * 1000);
+  if (!rl.ok) return tooMany(rl.retryAfterSec);
+
   const { token } = await params;
+  if (!token || !/^[0-9a-f-]{36}$/i.test(token)) {
+    return NextResponse.json({ error: "Invalid signing link format." }, { status: 400 });
+  }
 
   const doc = await getContractBySigningToken(token);
   if (!doc) {
@@ -41,7 +49,14 @@ export async function GET(_req: NextRequest, { params }: Params) {
 
 /** POST /api/sign/[token] — receive signature, mark as signed, send confirmation email */
 export async function POST(req: NextRequest, { params }: Params) {
+  const ip = clientIp(req);
+  const rl = rateLimit(`sign:post:${ip}`, 5, 60 * 1000);
+  if (!rl.ok) return tooMany(rl.retryAfterSec);
+
   const { token } = await params;
+  if (!token || !/^[0-9a-f-]{36}$/i.test(token)) {
+    return NextResponse.json({ error: "Invalid signing link format." }, { status: 400 });
+  }
 
   // Validate token first
   const doc = await getContractBySigningToken(token);
@@ -75,14 +90,11 @@ export async function POST(req: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
-  // Get the client IP for audit
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "unknown";
+  // Sanitize client IP: only valid IP address string
+  const auditIp = /^[0-9a-fA-F:.]+$/.test(ip) && ip.length <= 45 ? ip : "unknown";
 
   // Mark as signed
-  const signed = await markContractSigned(token, signatureDataUrl, ip);
+  const signed = await markContractSigned(token, signatureDataUrl, auditIp);
   if (!signed) {
     return NextResponse.json({ error: "Failed to record signature. Please try again." }, { status: 500 });
   }

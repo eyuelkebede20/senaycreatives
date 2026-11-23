@@ -63,6 +63,7 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export function validateCv(file: File | null): string | null {
   if (!file) return "Attach your CV";
   if (file.type !== ACCEPTED_CV_TYPE) return "CV must be a PDF";
+  if (!file.name.toLowerCase().endsWith(".pdf")) return "CV file extension must be .pdf";
   if (file.size > MAX_UPLOAD_BYTES) return `CV must be under ${MAX_UPLOAD_MB}MB`;
   return null;
 }

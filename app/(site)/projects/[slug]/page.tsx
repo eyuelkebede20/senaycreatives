@@ -89,8 +89,15 @@ export default async function ProjectPage({
           )}
         </div>
 
-        {/* Cover placeholder band */}
-        <div className="mt-10 aspect-[16/7] w-full rounded-2xl bg-paper-dim" aria-hidden />
+        {/* Project Cover Image */}
+        <div className="mt-10 aspect-[16/7] w-full overflow-hidden rounded-2xl bg-paper-dim">
+          {project.cover ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img src={project.cover} alt={project.title} className="size-full object-cover object-top" />
+          ) : (
+            <div className="size-full" aria-hidden />
+          )}
+        </div>
 
         <div className="mt-12 grid gap-10 sm:grid-cols-3">
           {steps.map((step) => (

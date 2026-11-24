@@ -9,9 +9,18 @@ export function ProjectCard({ project }: { project: Project }) {
       href={`/projects/${project.slug}`}
       className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-paper transition-shadow hover:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.15)]"
     >
-      {/* Cover placeholder — real images drop into /public/projects later. */}
-      <div className="relative flex aspect-[4/3] items-center justify-center bg-paper-dim">
-        <Spark className="size-10 text-brand/20" />
+      {/* Project Cover Image */}
+      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-paper-dim">
+        {project.cover ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={project.cover}
+            alt={project.title}
+            className="size-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <Spark className="size-10 text-brand/20" />
+        )}
         {project.placeholder && (
           <span className="absolute top-3 left-3 rounded-full bg-paper/80 px-2 py-1 text-[10px] font-medium tracking-wide text-muted uppercase">
             Placeholder

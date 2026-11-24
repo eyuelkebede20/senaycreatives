@@ -60,13 +60,6 @@ export async function SiteFooter() {
                 </a>
               </li>
             )}
-            {contact.whatsapp && (
-              <li>
-                <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noopener noreferrer" className="text-ink-soft hover:text-ink">
-                  WhatsApp
-                </a>
-              </li>
-            )}
             {contact.telegram && (
               <li>
                 <a href={`https://t.me/${contact.telegram}`} target="_blank" rel="noopener noreferrer" className="text-ink-soft hover:text-ink">

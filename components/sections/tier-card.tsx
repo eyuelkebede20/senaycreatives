@@ -7,6 +7,8 @@ export type TierCardProps = {
   price: number;
   /** "one-time" | "monthly" — drives the suffix so a retainer never reads as a one-off. */
   billing: "one-time" | "monthly";
+  billingLabel?: string;
+  popularLabel?: string;
   features: readonly string[];
   ctaLabel: string;
   ctaHref: string;
@@ -17,6 +19,8 @@ export function TierCard({
   tierLabel,
   price,
   billing,
+  billingLabel,
+  popularLabel = "Most popular",
   features,
   ctaLabel,
   ctaHref,
@@ -31,7 +35,7 @@ export function TierCard({
     >
       {recommended && (
         <span className="absolute -top-3 left-6 rounded-full bg-brand px-3 py-1 text-[11px] font-semibold tracking-wide text-paper uppercase">
-          Most popular
+          {popularLabel}
         </span>
       )}
 
@@ -39,7 +43,7 @@ export function TierCard({
 
       <p className="mt-4 flex items-baseline gap-1.5">
         <span className="font-display text-3xl font-semibold tracking-tight">{formatETB(price)}</span>
-        <span className="text-sm text-muted">{billing === "monthly" ? "/mo" : "one-time"}</span>
+        <span className="text-sm text-muted">{billingLabel ?? (billing === "monthly" ? "/mo" : "one-time")}</span>
       </p>
 
       <ul className="mt-6 flex-1 space-y-3 text-sm">

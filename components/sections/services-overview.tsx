@@ -1,36 +1,28 @@
 import Link from "next/link";
 import { Section, SectionHeading } from "@/components/ui/section";
-import { pricing, services, type ServiceKey } from "@/content/pricing";
+import { pricing, services, getServiceMeta, type ServiceKey } from "@/content/pricing";
 import { formatETB } from "@/lib/utils";
-import { getDict } from "@/lib/i18n";
+import { getDict, getLocale } from "@/lib/i18n";
 
 const serviceKeys = Object.keys(services) as ServiceKey[];
 
-type Card = {
-  key: ServiceKey;
-  name: string;
-  tagline: string;
-  price: string;
-  note: string;
-};
-
-const cards: Card[] = serviceKeys.map((key) => {
-  const meta = services[key];
-  if (key === "appDevelopment") {
-    return { key, name: meta.name, tagline: meta.tagline, price: "Quote", note: "scoped to you" };
-  }
-  const from = pricing[key].basic.price;
-  return {
-    key,
-    name: meta.name,
-    tagline: meta.tagline,
-    price: `from ${formatETB(from)}`,
-    note: meta.billing === "monthly" ? "per month" : "one-time",
-  };
-});
-
 export async function ServicesOverview() {
-  const t = await getDict();
+  const [locale, t] = await Promise.all([getLocale(), getDict()]);
+  const cards = serviceKeys.map((key) => {
+    const meta = getServiceMeta(key, locale);
+    if (key === "appDevelopment") {
+      return { key, name: meta.name, tagline: meta.tagline, price: t.servicesOverview.quote, note: t.servicesOverview.scoped };
+    }
+    const from = pricing[key].basic.price;
+    return {
+      key,
+      name: meta.name,
+      tagline: meta.tagline,
+      price: locale === "am" ? `${formatETB(from)} ${t.servicesOverview.from}` : `${t.servicesOverview.from} ${formatETB(from)}`,
+      note: meta.billing === "monthly" ? t.servicesOverview.perMonth : t.servicesOverview.oneTime,
+    };
+  });
+
   return (
     <Section className="bg-paper-dim">
       <SectionHeading eyebrow={t.services.eyebrow} title={t.services.title} intro={t.services.intro} />

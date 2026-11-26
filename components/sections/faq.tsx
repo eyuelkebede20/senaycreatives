@@ -1,10 +1,13 @@
 import { Section, SectionHeading } from "@/components/ui/section";
-import { faqs } from "@/content/pricing";
+import { getFaqs } from "@/content/pricing";
+import { getDict, getLocale } from "@/lib/i18n";
 
-export function Faq() {
+export async function Faq() {
+  const [locale, t] = await Promise.all([getLocale(), getDict()]);
+  const faqs = getFaqs(locale);
   return (
     <Section className="bg-paper-dim">
-      <SectionHeading eyebrow="Questions" title="Good to know." />
+      <SectionHeading eyebrow={t.faq.eyebrow} title={t.faq.title} />
       <div className="mt-10 max-w-3xl divide-y divide-line border-y border-line">
         {faqs.map((item) => (
           <details key={item.q} className="group py-5">

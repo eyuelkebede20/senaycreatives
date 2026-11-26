@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { Container } from "@/components/ui/container";
 import { ApplicationForm } from "@/components/sections/application-form";
-import { roles } from "@/content/roles";
+import { roles, localizeRole } from "@/content/roles";
+import { getDict, getLocale } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Hiring Now",
@@ -17,44 +18,52 @@ export const metadata: Metadata = {
 
 const openRoles = roles.filter((r) => r.open);
 
-export default function CareersPage() {
+export default async function CareersPage() {
+  const [locale, t] = await Promise.all([getLocale(), getDict()]);
   return (
     <main className="flex-1">
       <Section className="pb-0">
         <SectionHeading
-          eyebrow="Hiring now"
-          title="Come build with us."
-          intro="A small, senior team solving real problems for real businesses. If that's you, we'd love to see your work."
+          eyebrow={t.careersPage.eyebrow}
+          title={t.careersPage.title}
+          intro={t.careersPage.intro}
         />
 
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
-          {openRoles.map((role) => (
-            <article key={role.slug} className="flex flex-col rounded-2xl border border-line bg-paper p-6">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-display text-xl font-semibold">{role.title}</h2>
-                <span className="rounded-full bg-paper-dim px-2.5 py-0.5 text-xs text-ink-soft">{role.type}</span>
-              </div>
-              <p className="mt-1 text-sm text-muted">{role.location}</p>
-              <p className="mt-3 text-sm text-ink-soft">{role.summary}</p>
+          {openRoles.map((rawRole) => {
+            const role = localizeRole(rawRole, locale);
+            return (
+              <article key={role.slug} className="flex flex-col rounded-2xl border border-line bg-paper p-6">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-display text-xl font-semibold">{role.title}</h2>
+                  <span className="rounded-full bg-paper-dim px-2.5 py-0.5 text-xs text-ink-soft">{role.type}</span>
+                </div>
+                <p className="mt-1 text-sm text-muted">{role.location}</p>
+                <p className="mt-3 text-sm text-ink-soft">{role.summary}</p>
 
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                <RoleList title="You'll" items={role.responsibilities} />
-                <RoleList title="You have" items={role.requirements} />
-              </div>
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  <RoleList title={t.careersPage.youll} items={role.responsibilities} />
+                  <RoleList title={t.careersPage.youHave} items={role.requirements} />
+                </div>
 
-              <a href="#apply" className="mt-6 text-sm font-medium text-brand hover:text-brand-ink">
-                Apply for this role ↓
-              </a>
-            </article>
-          ))}
+                <a href="#apply" className="mt-6 text-sm font-medium text-brand hover:text-brand-ink">
+                  {t.careersPage.applyRole}
+                </a>
+              </article>
+            );
+          })}
         </div>
       </Section>
 
       <Section id="apply">
         <Container className="max-w-2xl px-0">
-          <SectionHeading eyebrow="Apply" title="Send us your work." intro="Pick the role, attach your CV, and add a line on why you're a fit." />
+          <SectionHeading
+            eyebrow={t.careersPage.applyEyebrow}
+            title={t.careersPage.applyTitle}
+            intro={t.careersPage.applyIntro}
+          />
           <div className="mt-10">
-            <ApplicationForm />
+            <ApplicationForm locale={locale} />
           </div>
         </Container>
       </Section>

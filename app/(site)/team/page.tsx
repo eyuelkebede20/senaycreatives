@@ -3,7 +3,8 @@ import { Section, SectionHeading } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { CallToAction } from "@/components/sections/cta";
 import { SocialLinks } from "@/components/ui/social-icons";
-import { coreTeam, extendedTeam, type Member } from "@/content/team";
+import { coreTeam, extendedTeam, localizeMember, type Member } from "@/content/team";
+import { getDict, getLocale } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Team",
@@ -16,25 +17,26 @@ export const metadata: Metadata = {
   },
 };
 
-export default function TeamPage() {
+export default async function TeamPage() {
+  const [locale, t] = await Promise.all([getLocale(), getDict()]);
   return (
     <main className="flex-1">
       <Section className="pb-0">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeading
-            eyebrow="The team"
-            title="The people behind the work."
-            intro="A small, senior core team — backed by a wider crew of specialists we bring in as projects need them."
+            eyebrow={t.teamPage.eyebrow}
+            title={t.teamPage.title}
+            intro={t.teamPage.intro}
           />
           <Button href="/careers" variant="outline">
-            We&apos;re hiring →
+            {t.teamPage.hiringBtn}
           </Button>
         </div>
 
         {/* Core team — featured cards */}
         <div className="mt-16 grid gap-12 sm:grid-cols-2 md:grid-cols-3">
           {coreTeam.map((member) => (
-            <MemberCard key={member.name} member={member} featured />
+            <MemberCard key={member.name} member={localizeMember(member, locale)} featured />
           ))}
         </div>
       </Section>
@@ -42,10 +44,10 @@ export default function TeamPage() {
       {/* Extended team — compact, maps over a (potentially long) array */}
       {extendedTeam.length > 0 && (
         <Section className="pt-16">
-          <SectionHeading eyebrow="The wider team" title="Specialists we work with." />
+          <SectionHeading eyebrow={t.teamPage.widerEyebrow} title={t.teamPage.widerTitle} />
           <div className="mt-12 grid gap-10 sm:grid-cols-2 md:grid-cols-3">
             {extendedTeam.map((member) => (
-              <MemberCard key={member.name} member={member} />
+              <MemberCard key={member.name} member={localizeMember(member, locale)} />
             ))}
           </div>
         </Section>

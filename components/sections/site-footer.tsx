@@ -3,20 +3,20 @@ import { Container } from "@/components/ui/container";
 import { Wordmark } from "@/components/ui/wordmark";
 import { site } from "@/lib/site";
 import { contact } from "@/content/contact";
-import { services, type ServiceKey } from "@/content/pricing";
-import { getDict } from "@/lib/i18n";
+import { services, getServiceMeta, type ServiceKey } from "@/content/pricing";
+import { getDict, getLocale } from "@/lib/i18n";
 
 const serviceKeys = Object.keys(services) as ServiceKey[];
 
 export async function SiteFooter() {
-  const t = await getDict();
+  const [locale, t] = await Promise.all([getLocale(), getDict()]);
   return (
     <footer className="mt-24 border-t border-line bg-paper-dim">
       <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2 lg:col-span-1">
           <Wordmark />
           <p className="mt-4 max-w-xs text-sm text-ink-soft">{t.footer.tagline}</p>
-          <p className="mt-4 text-sm text-muted">{site.location}</p>
+          <p className="mt-4 text-sm text-muted">{t.footer.location}</p>
         </div>
 
         <nav aria-label="Footer">
@@ -38,7 +38,7 @@ export async function SiteFooter() {
             {serviceKeys.map((key) => (
               <li key={key}>
                 <Link href="/packages" className="text-ink-soft hover:text-ink">
-                  {services[key].name}
+                  {getServiceMeta(key, locale).name}
                 </Link>
               </li>
             ))}
@@ -63,14 +63,14 @@ export async function SiteFooter() {
             {contact.telegram && (
               <li>
                 <a href={`https://t.me/${contact.telegram}`} target="_blank" rel="noopener noreferrer" className="text-ink-soft hover:text-ink">
-                  Telegram
+                  {t.footer.telegram}
                 </a>
               </li>
             )}
             {contact.bookingUrl && (
               <li>
                 <a href={contact.bookingUrl} target="_blank" rel="noopener noreferrer" className="text-ink-soft hover:text-ink">
-                  Book a call
+                  {t.footer.bookCall}
                 </a>
               </li>
             )}

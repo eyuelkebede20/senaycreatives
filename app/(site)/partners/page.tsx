@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { CallToAction } from "@/components/sections/cta";
-import { partners, testimonials } from "@/content/partners";
+import { partners, testimonials, localizeTestimonial } from "@/content/partners";
+import { getDict, getLocale } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Partners",
@@ -15,14 +16,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function PartnersPage() {
+export default async function PartnersPage() {
+  const [locale, t] = await Promise.all([getLocale(), getDict()]);
   return (
     <main className="flex-1">
       <Section className="pb-0">
         <SectionHeading
-          eyebrow="Partners & clients"
-          title="Teams who trusted us with the problem."
-          intro="We work with organisations across Ethiopia — from established institutions to new ventures."
+          eyebrow={t.partnersPage.eyebrow}
+          title={t.partnersPage.title}
+          intro={t.partnersPage.intro}
         />
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -54,19 +56,24 @@ export default function PartnersPage() {
 
       {testimonials.length > 0 && (
         <Section>
-          <SectionHeading eyebrow="In their words" title="What it's like to work with us." />
+          <SectionHeading eyebrow={t.testimonials.eyebrow} title={t.testimonials.title} />
           <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {testimonials.map((t) => (
-              <figure key={t.quote} className="rounded-2xl border border-line bg-paper-dim p-6">
-                <blockquote className="font-display text-xl leading-snug text-balance">
-                  “{t.quote}”
-                </blockquote>
-                <figcaption className="mt-4 text-sm text-muted">
-                  {t.author} — {t.title}
-                  {t.placeholder && <span className="ml-2 text-[11px] tracking-wide uppercase">(placeholder)</span>}
-                </figcaption>
-              </figure>
-            ))}
+            {testimonials.map((item) => {
+              const localized = localizeTestimonial(item, locale);
+              return (
+                <figure key={item.quote} className="rounded-2xl border border-line bg-paper-dim p-6">
+                  <blockquote className="font-display text-xl leading-snug text-balance">
+                    “{localized.quote}”
+                  </blockquote>
+                  <figcaption className="mt-4 text-sm text-muted">
+                    {localized.author} — {localized.title}
+                    {localized.placeholder && (
+                      <span className="ml-2 text-[11px] tracking-wide uppercase">{t.testimonials.placeholder}</span>
+                    )}
+                  </figcaption>
+                </figure>
+              );
+            })}
           </div>
         </Section>
       )}

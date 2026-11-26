@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import { Bricolage_Grotesque, Inter, Noto_Sans_Ethiopic } from "next/font/google";
 import "./globals.css";
 import { site, SITE_URL } from "@/lib/site";
 
@@ -21,6 +21,13 @@ const bricolage = Bricolage_Grotesque({
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+  display: "swap",
+});
+
+// Ethiopic face — clean Ge'ez/Amharic script rendering alongside Latin faces.
+const notoEthiopic = Noto_Sans_Ethiopic({
+  variable: "--font-ethiopic",
+  subsets: ["ethiopic"],
   display: "swap",
 });
 
@@ -72,7 +79,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${inter.variable} h-full`}>
+    <html lang="en" className={`${bricolage.variable} ${inter.variable} ${notoEthiopic.variable} h-full`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

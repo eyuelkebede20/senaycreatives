@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { TierCard } from "@/components/sections/tier-card";
-import { pricing, services } from "@/content/pricing";
+import { pricing, getServiceMeta, getTierFeatures } from "@/content/pricing";
+import { dict, defaultLocale, type Locale } from "@/content/i18n";
 import { cn } from "@/lib/utils";
 
 // Only productized services have tiers; app development is quote-only (shown separately).
@@ -10,14 +11,15 @@ const PRODUCTIZED = ["landingPage", "businessWebsite", "fullDigitalization", "di
 type ProductizedKey = (typeof PRODUCTIZED)[number];
 
 const TIERS = [
-  { key: "basic", label: "Basic" },
-  { key: "premium", label: "Premium", recommended: true },
-  { key: "platinum", label: "Platinum" },
+  { key: "basic" },
+  { key: "premium", recommended: true },
+  { key: "platinum" },
 ] as const;
 
-export function PricingTabs() {
+export function PricingTabs({ locale = defaultLocale }: { locale?: Locale }) {
   const [active, setActive] = useState<ProductizedKey>("landingPage");
-  const meta = services[active];
+  const t = dict[locale].pricingTabs;
+  const meta = getServiceMeta(active, locale);
   const billing: "one-time" | "monthly" = meta.billing === "monthly" ? "monthly" : "one-time";
 
   return (
@@ -40,7 +42,7 @@ export function PricingTabs() {
                   : "border-line text-ink-soft hover:border-ink hover:text-ink",
               )}
             >
-              {services[key].name}
+              {getServiceMeta(key, locale).name}
             </button>
           );
         })}
@@ -49,7 +51,7 @@ export function PricingTabs() {
       <p className="mt-6 text-ink-soft">
         {meta.tagline}{" "}
         <span className="text-muted">
-          · {billing === "monthly" ? "Billed monthly" : "One-time project fee"}
+          · {billing === "monthly" ? t.billedMonthly : t.oneTimeFee}
         </span>
       </p>
 
@@ -62,12 +64,14 @@ export function PricingTabs() {
           return (
             <TierCard
               key={tier.key}
-              tierLabel={tier.label}
+              tierLabel={t.tiers[tier.key]}
               price={data.price}
               billing={billing}
-              features={data.features}
+              billingLabel={billing === "monthly" ? t.perMonthShort : t.oneTimeShort}
+              popularLabel={t.mostPopular}
+              features={getTierFeatures(active, tier.key, locale)}
               recommended={"recommended" in tier && tier.recommended}
-              ctaLabel={isContact ? "Contact us" : "Get started"}
+              ctaLabel={isContact ? t.contactUs : t.getStarted}
               ctaHref={href}
             />
           );

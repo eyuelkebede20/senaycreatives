@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
 import { CallToAction } from "@/components/sections/cta";
 import { BreadcrumbJsonLd } from "@/components/seo/json-ld";
-import { projects } from "@/content/projects";
+import { projects, localizeProject } from "@/content/projects";
+import { getDict, getLocale } from "@/lib/i18n";
 
 type Params = { slug: string };
 
@@ -18,8 +19,9 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
-  if (!project) return { title: "Project not found" };
+  const raw = projects.find((p) => p.slug === slug);
+  if (!raw) return { title: "Project not found" };
+  const project = localizeProject(raw, await getLocale());
   return {
     title: project.title,
     description: project.problem,
@@ -38,13 +40,16 @@ export default async function ProjectPage({
   params: Promise<Params>;
 }) {
   const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
-  if (!project) notFound();
+  const raw = projects.find((p) => p.slug === slug);
+  if (!raw) notFound();
+
+  const [locale, t] = await Promise.all([getLocale(), getDict()]);
+  const project = localizeProject(raw, locale);
 
   const steps = [
-    { label: "The problem", body: project.problem },
-    { label: "What we did", body: project.solution },
-    { label: "The result", body: project.result },
+    { label: t.projectDetail.problem, body: project.problem },
+    { label: t.projectDetail.whatWeDid, body: project.solution },
+    { label: t.projectDetail.result, body: project.result },
   ];
 
   return (
@@ -58,7 +63,7 @@ export default async function ProjectPage({
       />
       <Container className="py-16 sm:py-24">
         <Link href="/projects" className="text-sm font-medium text-brand hover:text-brand-ink">
-          ← All projects
+          {t.projectDetail.allProjects}
         </Link>
 
         <p className="mt-8 font-display text-xs font-semibold tracking-widest text-brand uppercase">
@@ -84,7 +89,7 @@ export default async function ProjectPage({
               rel="noopener noreferrer"
               className="ml-1 text-xs font-medium text-brand hover:text-brand-ink"
             >
-              Visit site ↗
+              {t.projectDetail.visitSite}
             </a>
           )}
         </div>

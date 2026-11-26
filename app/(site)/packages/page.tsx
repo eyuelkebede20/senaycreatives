@@ -9,6 +9,7 @@ import { Faq } from "@/components/sections/faq";
 import { CallToAction } from "@/components/sections/cta";
 import { ServiceJsonLd, FaqJsonLd } from "@/components/seo/json-ld";
 import { faqs } from "@/content/pricing";
+import { getDict, getLocale } from "@/lib/i18n";
 
 const SERVICES = [
   { name: "Landing page design & development", description: "High-converting one-page sites with custom design, copy, and analytics." },
@@ -30,7 +31,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function PackagesPage() {
+export default async function PackagesPage() {
+  const [locale, t] = await Promise.all([getLocale(), getDict()]);
   return (
     <main className="flex-1">
       <ServiceJsonLd services={SERVICES} />
@@ -38,12 +40,12 @@ export default function PackagesPage() {
       {/* Header + tiered pricing */}
       <Section className="pb-0">
         <SectionHeading
-          eyebrow="Packages"
-          title="Clear packages. Honest pricing."
-          intro="Pick a productized package for predictable scope, or scope custom software with a quote. Every price is in ETB, with one-time and monthly clearly marked."
+          eyebrow={t.packagesPage.eyebrow}
+          title={t.packagesPage.title}
+          intro={t.packagesPage.intro}
         />
         <div className="mt-12">
-          <PricingTabs />
+          <PricingTabs locale={locale} />
         </div>
       </Section>
 

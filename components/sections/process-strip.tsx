@@ -1,12 +1,15 @@
 import { Section, SectionHeading } from "@/components/ui/section";
-import { process } from "@/content/pricing";
+import { getProcess } from "@/content/pricing";
+import { getDict, getLocale } from "@/lib/i18n";
 
-export function ProcessStrip() {
+export async function ProcessStrip() {
+  const [locale, t] = await Promise.all([getLocale(), getDict()]);
+  const items = getProcess(locale);
   return (
     <Section className="bg-paper-dim">
-      <SectionHeading eyebrow="How we work" title="Discovery to support, no surprises." />
+      <SectionHeading eyebrow={t.processStrip.eyebrow} title={t.processStrip.title} />
       <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
-        {process.map((item, i) => (
+        {items.map((item, i) => (
           <li key={item.step}>
             <span className="font-display text-sm font-semibold text-brand">
               {String(i + 1).padStart(2, "0")}

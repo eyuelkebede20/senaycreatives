@@ -1,5 +1,7 @@
 // content/partners.ts — real partners/clients + testimonials.
 
+import type { Locale } from "@/content/i18n";
+
 export type Partner = {
   name: string;
   url?: string;
@@ -13,6 +15,11 @@ export type Testimonial = {
   author: string;
   title: string;
   placeholder?: boolean;
+  am?: {
+    quote: string;
+    author: string;
+    title: string;
+  };
 };
 
 export const partners: Partner[] = [
@@ -28,5 +35,15 @@ export const testimonials: Testimonial[] = [
     author: "[Client Name]",
     title: "[Role, Company]",
     placeholder: true,
+    am: {
+      quote: "ዲዛይን ከመንካታቸው በፊት ችግሩን በሚገባ ተረድተው፣ በትክክል የምንፈልገውን አስረክበውናል።",
+      author: "[የደንበኛ ስም]",
+      title: "[የስራ ድርሻ፣ ድርጅት]",
+    },
   },
 ];
+
+export function localizeTestimonial(t: Testimonial, locale: Locale): Testimonial {
+  if (locale !== "am" || !t.am) return t;
+  return { ...t, ...t.am };
+}

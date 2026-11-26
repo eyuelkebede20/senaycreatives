@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/container";
 import { IntakeForm } from "@/components/sections/intake-form";
+import { getDict, getLocale } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Start a project",
@@ -19,21 +20,20 @@ export default async function StartAProjectPage({
 }: {
   searchParams: Promise<{ service?: string; tier?: string }>;
 }) {
-  const { service, tier } = await searchParams;
+  const [{ service, tier }, locale, t] = await Promise.all([searchParams, getLocale(), getDict()]);
 
   return (
     <main className="flex-1">
       <Container className="max-w-2xl py-16 sm:py-24">
-        <p className="font-display text-xs font-semibold tracking-widest text-brand uppercase">Start a project</p>
-        <h1 className="mt-3 font-display text-4xl font-semibold text-balance sm:text-5xl">
-          Tell us what you&apos;re trying to do.
-        </h1>
-        <p className="mt-4 text-lg text-ink-soft">
-          Pick a package or ask for a custom quote. The more you share about the problem, the
-          sharper our first response will be.
+        <p className="font-display text-xs font-semibold tracking-widest text-brand uppercase">
+          {t.startProjectPage.eyebrow}
         </p>
+        <h1 className="mt-3 font-display text-4xl font-semibold text-balance sm:text-5xl">
+          {t.startProjectPage.title}
+        </h1>
+        <p className="mt-4 text-lg text-ink-soft">{t.startProjectPage.intro}</p>
         <div className="mt-10">
-          <IntakeForm defaultService={service} defaultTier={tier} />
+          <IntakeForm defaultService={service} defaultTier={tier} locale={locale} />
         </div>
       </Container>
     </main>

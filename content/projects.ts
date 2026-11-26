@@ -5,6 +5,17 @@
 // `featuredProjects` (the ones flagged `featured: true`). Each `slug` becomes the
 // case-study URL (/projects/<slug>) so keep it unique and hyphenated.
 
+import type { Locale } from "@/content/i18n";
+
+export type ProjectTranslation = {
+  title: string;
+  service: string;
+  problem: string;
+  solution: string;
+  result: string;
+  tags: string[];
+};
+
 export type Project = {
   slug: string;
   title: string;
@@ -21,6 +32,8 @@ export type Project = {
   /** Show this one on the landing page's "Selected work" strip. */
   featured?: boolean;
   placeholder?: boolean;
+  /** Amharic translation for the case study fields. */
+  am?: ProjectTranslation;
 };
 
 export const projects: Project[] = [
@@ -37,20 +50,42 @@ export const projects: Project[] = [
     cover: "/projects/achc.png",
     tags: ["Website", "Design", "Accessibility"],
     featured: true,
+    am: {
+      title: "ለACHC ግልጽና ፈጣን ድረ-ገጽ",
+      service: "የንግድ ድረ-ገጽ",
+      problem: "ACHC የስራቸውን ክብደት የሚያንጸባርቅ፣ ተዓማኒ እና በቀላሉ የሚዘምን የመስመር ላይ መገኛ ያስፈልጋቸው ነበር።",
+      solution: "ቡድናቸው በቀላሉ ሊያስተዳድረው የሚችል ፈጣንና ተደራሽ ድረ-ገጽ ነድፈን ገነባን።",
+      result: "በፍጥነት የሚከፈት እና ድርጅቱን በሙሉ በራስ መተማመን የሚወክል ፕሮፌሽናል ድረ-ገጽ።",
+      tags: ["ድረ-ገጽ", "ዲዛይን", "ተደራሽነት"],
+    },
   },
   {
     slug: "ethionet-agency",
-    title: "A sharp landing experience for EthioNet Agency",
+    title: "Digital storefront, Chapa payments & HR pipeline for EthioNet Agency",
     client: "EthioNet Agency",
-    service: "Landing Page",
+    service: "Full Digitalization",
     year: 2025,
-    problem: "EthioNet Agency wanted a striking, conversion-focused presence online.",
-    solution: "We delivered a fast landing site with clear messaging and a strong first impression.",
-    result: "A polished site that communicates the agency's offering at a glance.",
+    problem:
+      "EthioNet Agency needed a high-converting web presence to showcase their translation and digital services, sell digital products with local payments, and streamline employee hiring.",
+    solution:
+      "We delivered a fast web platform with clear messaging, a Chapa payment-integrated e-commerce storefront for their products with instant delivery, and a hiring pipeline for new employee recruitment and HR management.",
+    result:
+      "A unified digital platform that sells products via Chapa automatically, manages new-hire recruitment end to end, and communicates the agency's offering at a glance.",
     url: "https://ethionetagency.com",
     cover: "/projects/ethionet-agency.png",
-    tags: ["Landing Page", "Conversion", "Brand"],
+    tags: ["E-Commerce", "Chapa", "HR Management"],
     featured: true,
+    am: {
+      title: "ለኢትዮኔት ኤጀንሲ የቻፓ ኢ-ኮሜርስ፣ የዲጂታል መድረክ እና የቅጥር ስርዓት",
+      service: "ሙሉ ዲጂታላይዜሽን",
+      problem:
+        "ኢትዮኔት ኤጀንሲ የትርጉም እና የዲጂታል አገልግሎቶቻቸውን የሚያሳይ፣ ምርቶቻቸውን በአገር ውስጥ ክፍያ የሚሸጥ እና የአዲስ ሰራተኞች ቅጥር ሂደትን የሚያቀላጥፍ መድረክ ያስፈልጋቸው ነበር።",
+      solution:
+        "ግልጽ መልእክት ያለው ፈጣን ድረ-ገጽ፣ በቻፓ (Chapa) ክፍያ የተገናኘ የምርቶች ኢ-ኮሜርስ መደብር እና የአዲስ ሰራተኞች ቅጥርና የሰው ሃይል (HR) አስተዳደር ስርዓት ገንብተን አስረከብን።",
+      result:
+        "በቻፓ ክፍያ ምርቶችን በራስ-ሰር የሚሸጥ፣ የሰራተኞች ቅጥርን ከመጀመሪያ እስከ መጨረሻ የሚያስተዳድር እና የኤጀንሲውን አገልግሎት በግልጽ የሚያሳይ የተሟላ መድረክ።",
+      tags: ["ኢ-ኮሜርስ", "ቻፓ", "የHR አስተዳደር"],
+    },
   },
   {
     slug: "homicho-clinic",
@@ -65,6 +100,14 @@ export const projects: Project[] = [
     cover: "/projects/homicho-clinic.png",
     tags: ["Healthcare", "Portal", "Responsive"],
     featured: true,
+    am: {
+      title: "ለሆሚቾ ክሊኒክ ዘመናዊ የጤና እና የህክምና ድረ-ገጽ",
+      service: "የንግድ ድረ-ገጽ",
+      problem: "ታካሚዎች እና ሰራተኞች የህክምና አገልግሎቶችን እና ስፔሻሊቲዎችን በቀላሉ ለማግኘት ፈጣንና ተደራሽ መድረክ ያስፈልጋቸው ነበር።",
+      solution: "በሁሉም መሳሪያዎች ላይ በፍጥነት የሚሰራ ንጹህ የህክምና ድረ-ገጽ እና የአገልግሎቶች ማውጫ ገነባን።",
+      result: "የታካሚዎች ተሳትፎ መጨመር፣ የክሊኒክ መርሃግብሮችን በቀጥታ ማግኘት እና የእንግዳ መቀበያ ስራ መቅለል።",
+      tags: ["ጤና", "ፖርታል", "ተስማሚ ዲዛይን"],
+    },
   },
   {
     slug: "gebetalink",
@@ -79,54 +122,42 @@ export const projects: Project[] = [
     cover: "/projects/gebetalink.png",
     tags: ["Digitalization", "Ordering", "Web App"],
     featured: true,
+    am: {
+      title: "ገበታሊንክ (GebetaLink) — የምግብ እና የመስተንግዶ ዲጂታል ትዕዛዝ መድረክ",
+      service: "ሙሉ ዲጂታላይዜሽን",
+      problem: "የምግብ አቅራቢዎች እና የመስተንግዶ ንግዶች በወረቀት ሜኑ እና በተበታተነ የትዕዛዝ አቀባበል ይቸገሩ ነበር።",
+      solution: "ገበታሊንክ የተሰኘ የተማከለ ዲጂታል ሜኑ እና የትዕዛዝ ማስተናገጃ የድር መድረክ ገነባን።",
+      result: "ፈጣን የዲጂታል ሜኑ አጠቃቀም፣ ፈጣን የትዕዛዝ ስርጭት እና ተደጋጋሚ የደንበኞች ትዕዛዝ መጨመር።",
+      tags: ["ዲጂታላይዜሽን", "ትዕዛዝ", "ዌብ አፕ"],
+    },
   },
   {
     slug: "telemoon",
-    title: "TeleMoon — Automated cloud deployment & service platform",
+    title: "TeleMoon — Private file storage backed by Telegram",
     client: "TeleMoon",
     service: "App Development",
     year: 2025,
-    problem: "Developers and local operations lacked an easy, unified interface for automated deployments and bot services.",
-    solution: "We engineered a robust platform interface to configure, monitor, and deploy cloud services effortlessly.",
-    result: "Zero-friction management for services with real-time status and high availability.",
+    problem:
+      "Users needed simple, private cloud file storage without managing servers, paid subscriptions, or strict storage limits.",
+    solution:
+      "We built a clean web drive powered by Telegram bots and the user's own private Telegram channel, complete with upload codes and shareable links to receive files directly.",
+    result:
+      "Private, fast file storage and sharing powered entirely by Telegram bots and your own private channel.",
     url: "https://telemoon.ethiodeploy.com",
     cover: "/projects/telemoon.png",
-    tags: ["App Development", "Cloud", "Automation"],
+    tags: ["App Development", "File Storage", "Telegram Bot"],
     featured: true,
-  },
-  {
-    slug: "dialogue-ethiopia",
-    title: "A content platform for Dialogue Ethiopia",
-    client: "Dialogue Ethiopia",
-    service: "Business Website",
-    year: 2024,
-    problem: "Dialogue Ethiopia needed to publish and organise their work for a wide audience.",
-    solution: "We built a clean, content-first website that makes their material easy to find and read.",
-    result: "A clear home for their ideas that's straightforward for the team to keep current.",
-    url: "https://dialogueethiopia.org",
-    tags: ["Website", "Content", "Bilingual"],
-  },
-  {
-    slug: "database-management-system",
-    title: "A custom database management system",
-    client: "Private client",
-    service: "App Development",
-    year: 2025,
-    problem: "A growing operation was drowning in spreadsheets with no single source of truth.",
-    solution: "We built a tailored database management system to capture, organise, and report on their data.",
-    result: "One reliable system replacing scattered files, with the reports the team actually needs.",
-    tags: ["Database", "Internal tool", "Custom software"],
-  },
-  {
-    slug: "ai-automation",
-    title: "Custom automation with AI integration",
-    client: "Private client",
-    service: "App Development",
-    year: 2025,
-    problem: "Repetitive manual work was eating hours and introducing errors.",
-    solution: "We designed custom automation with AI integration to handle the repetitive steps end to end.",
-    result: "Hours of manual work removed each week, with fewer mistakes along the way.",
-    tags: ["Automation", "AI integration", "Custom software"],
+    am: {
+      title: "ቴሌሙን (TeleMoon) — በቴሌግራም ቦት እና በግል ቻናል የሚሰራ የፋይል ማከማቻ",
+      service: "የአፕ ልማት",
+      problem:
+        "ተጠቃሚዎች ሰርቨር ሳያስተዳድሩ፣ ወርሃዊ ክፍያ ሳይከፍሉ ወይም በማከማቻ ገደብ ሳይታሰሩ ቀላልና የግል የፋይል ማከማቻ ያስፈልጋቸው ነበር።",
+      solution:
+        "በቴሌግራም ቦቶች እና በተጠቃሚው የግል ቴሌግራም ቻናል የሚሰራ የድር ፋይል ማከማቻ፣ ፋይሎችን ለመቀበል የሚያስችሉ የመስቀያ ኮዶችና ሊንኮች ጋር ገነባን።",
+      result:
+        "ሙሉ በሙሉ በቴሌግራም ቦቶችና በራስዎ የግል ቻናል የሚደገፍ ፈጣንና የግል የፋይል ማከማቻና ማጋሪያ ስርዓት።",
+      tags: ["የአፕ ልማት", "ፋይል ማከማቻ", "ቴሌግራም ቦት"],
+    },
   },
 ];
 
@@ -134,3 +165,17 @@ export const projects: Project[] = [
 export const featuredProjects: Project[] = projects.filter((p) => p.featured).length
   ? projects.filter((p) => p.featured)
   : projects.slice(0, 3);
+
+/** Return localized fields for a project, falling back to English. */
+export function localizeProject(project: Project, locale: Locale): Project {
+  if (locale !== "am" || !project.am) return project;
+  return {
+    ...project,
+    title: project.am.title,
+    service: project.am.service,
+    problem: project.am.problem,
+    solution: project.am.solution,
+    result: project.am.result,
+    tags: project.am.tags,
+  };
+}

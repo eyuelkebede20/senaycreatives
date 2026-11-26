@@ -1,35 +1,32 @@
 import { Section, SectionHeading } from "@/components/ui/section";
-import { pricing, services, type ServiceKey } from "@/content/pricing";
+import { pricing, services, getServiceMeta, type ServiceKey } from "@/content/pricing";
 import { formatETB } from "@/lib/utils";
+import { getDict, getLocale } from "@/lib/i18n";
 
 const ROWS = ["landingPage", "businessWebsite", "fullDigitalization", "digitalMarketing"] as const;
-const COLS = [
-  { key: "basic", label: "Basic" },
-  { key: "premium", label: "Premium" },
-  { key: "platinum", label: "Platinum" },
-] as const;
-
-function billingLabel(key: ServiceKey) {
-  return services[key].billing === "monthly" ? "/mo" : "one-time";
-}
+const COLS = ["basic", "premium", "platinum"] as const;
 
 // At-a-glance comparison of every productized tier in one table.
-export function PricingComparison() {
+export async function PricingComparison() {
+  const [locale, t] = await Promise.all([getLocale(), getDict()]);
+  const billingLabel = (key: ServiceKey) =>
+    services[key].billing === "monthly" ? t.pricingComparison.perMonthShort : t.pricingComparison.oneTimeShort;
+
   return (
     <Section>
       <SectionHeading
-        eyebrow="Compare"
-        title="Every package, side by side."
-        intro="One-time project fees, except marketing which is a monthly retainer."
+        eyebrow={t.pricingComparison.eyebrow}
+        title={t.pricingComparison.title}
+        intro={t.pricingComparison.intro}
       />
       <div className="mt-10 overflow-x-auto rounded-2xl border border-line">
         <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
           <thead>
             <tr className="bg-paper-dim">
-              <th scope="col" className="p-4 font-display font-semibold">Service</th>
+              <th scope="col" className="p-4 font-display font-semibold">{t.pricingComparison.serviceCol}</th>
               {COLS.map((col) => (
-                <th key={col.key} scope="col" className="p-4 font-display font-semibold">
-                  {col.label}
+                <th key={col} scope="col" className="p-4 font-display font-semibold">
+                  {t.pricingTabs.tiers[col]}
                 </th>
               ))}
             </tr>
@@ -38,12 +35,12 @@ export function PricingComparison() {
             {ROWS.map((row) => (
               <tr key={row} className="border-t border-line">
                 <th scope="row" className="p-4 font-medium">
-                  {services[row].name}
+                  {getServiceMeta(row, locale).name}
                   <span className="ml-2 text-xs font-normal text-muted">{billingLabel(row)}</span>
                 </th>
                 {COLS.map((col) => (
-                  <td key={col.key} className="p-4 whitespace-nowrap text-ink-soft">
-                    {formatETB(pricing[row][col.key].price)}
+                  <td key={col} className="p-4 whitespace-nowrap text-ink-soft">
+                    {formatETB(pricing[row][col].price)}
                   </td>
                 ))}
               </tr>

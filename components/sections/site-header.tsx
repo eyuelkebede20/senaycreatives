@@ -17,6 +17,11 @@ export function SiteHeader({ nav, cta, locale }: { nav: NavItem[]; cta: NavItem;
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
+  // Sync <html lang> with the active locale in the browser.
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
   // Subtle hairline + shadow once the page scrolls away from the hero.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);

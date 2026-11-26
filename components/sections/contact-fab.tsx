@@ -1,10 +1,12 @@
 import { contact } from "@/content/contact";
+import { getDict } from "@/lib/i18n";
 
 // Floating chat button (bottom-right). Renders only active channels set
 // in content/contact.ts — empty value = hidden. Server component (plain links).
-export function ContactFab() {
+export async function ContactFab() {
   const tg = contact.telegram ? `https://t.me/${contact.telegram}` : null;
   if (!tg) return null;
+  const t = await getDict();
 
   return (
     <div className="fixed right-4 bottom-4 z-40 flex flex-col gap-2 print:hidden">
@@ -12,8 +14,8 @@ export function ContactFab() {
         href={tg}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Message on Telegram"
-        title="Message on Telegram"
+        aria-label={t.contactFab.telegramLabel}
+        title={t.contactFab.telegramLabel}
         className="grid size-12 place-items-center rounded-full bg-[#229ED9] text-white shadow-lg transition-transform hover:scale-105"
       >
         <svg viewBox="0 0 24 24" className="size-6" fill="currentColor" aria-hidden>

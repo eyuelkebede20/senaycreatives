@@ -45,6 +45,25 @@ export async function updateApplicationStatus(id: string, status: string): Promi
   return { ok: true };
 }
 
+/** Update an applicant's rate per deliverable (stored in expectedSalary). */
+export async function updateApplicantRate(id: string, rate: string): Promise<ActionResult> {
+  await requireUser();
+  const trimmed = rate.trim();
+  if (trimmed.length > 60) return { ok: false, error: "Rate must be 60 characters or less." };
+  try {
+    await db()
+      .update(applications)
+      .set({ expectedSalary: trimmed || null })
+      .where(eq(applications.id, id));
+  } catch (err) {
+    console.error("updateApplicantRate failed:", err);
+    return { ok: false, error: "Couldn't update rate." };
+  }
+  revalidatePath("/admin/applicants");
+  revalidatePath(`/admin/applicants/${id}`);
+  return { ok: true };
+}
+
 /** Add a note to a job application's paper trail. */
 export async function addApplicationNote(id: string, body: string): Promise<ActionResult> {
   const user = await requireUser();

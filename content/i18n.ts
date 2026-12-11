@@ -120,6 +120,9 @@ type Dict = {
     startDateLabel: string;
     startDatePlaceholder: string;
     portfolioLabel: string;
+    portfolioHint: string;
+    addLink: string;
+    removeLink: string;
     cvLabel: string;
     cvHint: (mb: number) => string;
     coverNoteLabel: string;
@@ -362,11 +365,14 @@ const en: Dict = {
     expEntry: "Entry level (0-2 years)",
     expMid: "Mid level (2-5 years)",
     expSenior: "Senior level (5+ years)",
-    salaryLabel: "Expected Salary",
-    salaryPlaceholder: "e.g. 15,000 ETB / mo",
+    salaryLabel: "Rate per deliverable",
+    salaryPlaceholder: "e.g. 2,500 ETB / deliverable",
     startDateLabel: "Available Start Date",
     startDatePlaceholder: "e.g. In 2 weeks",
-    portfolioLabel: "Portfolio / LinkedIn URL",
+    portfolioLabel: "Portfolio / LinkedIn links",
+    portfolioHint: "Add as many as you like — portfolio, LinkedIn, Behance, showreel, GitHub…",
+    addLink: "Add another link",
+    removeLink: "Remove this link",
     cvLabel: "CV (PDF)",
     cvHint: (mb) => `PDF only, up to ${mb}MB.`,
     coverNoteLabel: "Cover note",
@@ -609,11 +615,14 @@ const am: Dict = {
     expEntry: "ጀማሪ (0-2 ዓመት)",
     expMid: "መካከለኛ (2-5 ዓመት)",
     expSenior: "ከፍተኛ / ሲኒየር (5+ ዓመት)",
-    salaryLabel: "የሚጠበቅ ደመወዝ",
-    salaryPlaceholder: "ለምሳሌ 15,000 ETB / በወር",
+    salaryLabel: "በአንድ ስራ ክፍያ (Per deliverable)",
+    salaryPlaceholder: "ለምሳሌ 2,500 ETB / በአንድ ስራ",
     startDateLabel: "መጀመር የሚችሉበት ቀን",
     startDatePlaceholder: "ለምሳሌ በ2 ሳምንት ውስጥ",
-    portfolioLabel: "ፖርትፎሊዮ / LinkedIn ሊንክ",
+    portfolioLabel: "ፖርትፎሊዮ / LinkedIn ሊንኮች",
+    portfolioHint: "የፈለጉትን ያህል ያክሉ — ፖርትፎሊዮ፣ LinkedIn፣ Behance፣ ሾውሪል፣ GitHub…",
+    addLink: "ሌላ ሊንክ ያክሉ",
+    removeLink: "ይህን ሊንክ አስወግድ",
     cvLabel: "CV (PDF)",
     cvHint: (mb) => `PDF ብቻ፣ እስከ ${mb}MB።`,
     coverNoteLabel: "ማብራሪያ ማስታወሻ",

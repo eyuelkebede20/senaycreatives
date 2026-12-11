@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { applicationSchema, validateCv } from "@/lib/validation";
+import { serializePortfolioLinks } from "@/lib/portfolio-links";
 import { roles } from "@/content/roles";
 import { db } from "@/lib/db";
 import { applications } from "@/db/schema";
@@ -9,6 +10,15 @@ import { sendNotification, sendApplicationReceived } from "@/lib/mailer";
 import { rateLimit, clientIp, tooMany } from "@/lib/rate-limit";
 
 const str = (v: FormDataEntryValue | null) => (typeof v === "string" ? v : "");
+
+/** Links arrive as repeated `portfolioUrls` fields — accept the legacy single
+ *  `portfolioUrl` field too, so older cached forms keep working. */
+function portfolioLinksFrom(form: FormData): string[] {
+  const submitted = form.getAll("portfolioUrls").map(str).map((v) => v.trim()).filter(Boolean);
+  const legacy = str(form.get("portfolioUrl")).trim();
+  const links = submitted.length ? submitted : legacy ? [legacy] : [];
+  return Array.from(new Set(links));
+}
 
 export async function POST(req: Request) {
   // Abuse guard: a handful of CV uploads per IP per 10 minutes.
@@ -30,7 +40,7 @@ export async function POST(req: Request) {
     experienceLevel: str(form.get("experienceLevel")),
     expectedSalary: str(form.get("expectedSalary")),
     availableStartDate: str(form.get("availableStartDate")),
-    portfolioUrl: str(form.get("portfolioUrl")),
+    portfolioUrls: portfolioLinksFrom(form),
     coverNote: str(form.get("coverNote")),
     website: str(form.get("website")),
   });
@@ -90,7 +100,7 @@ export async function POST(req: Request) {
         expectedSalary: data.expectedSalary || null,
         availableStartDate: data.availableStartDate || null,
         cvPath,
-        portfolioUrl: data.portfolioUrl || null,
+        portfolioUrl: serializePortfolioLinks(data.portfolioUrls),
         coverNote: data.coverNote || null,
       });
   } catch (err) {
@@ -108,9 +118,9 @@ export async function POST(req: Request) {
         `Email: ${data.email}`,
         data.phone && `Phone: ${data.phone}`,
         `Experience Level: ${data.experienceLevel}`,
-        data.expectedSalary && `Expected Salary: ${data.expectedSalary}`,
+        data.expectedSalary && `Rate per deliverable: ${data.expectedSalary}`,
         data.availableStartDate && `Available Start Date: ${data.availableStartDate}`,
-        data.portfolioUrl && `Portfolio: ${data.portfolioUrl}`,
+        ...(data.portfolioUrls.length ? ["Portfolio links:", ...data.portfolioUrls.map((url) => `- ${url}`)] : []),
         "",
         data.coverNote || "(no cover note)",
         "",

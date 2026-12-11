@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { Container } from "@/components/ui/container";
 import { ApplicationForm } from "@/components/sections/application-form";
@@ -18,8 +19,12 @@ export const metadata: Metadata = {
 
 const openRoles = roles.filter((r) => r.open);
 
-export default async function CareersPage() {
-  const [locale, t] = await Promise.all([getLocale(), getDict()]);
+export default async function CareersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>;
+}) {
+  const [{ role: requestedRole }, locale, t] = await Promise.all([searchParams, getLocale(), getDict()]);
   return (
     <main className="flex-1">
       <Section className="pb-0">
@@ -46,9 +51,12 @@ export default async function CareersPage() {
                   <RoleList title={t.careersPage.youHave} items={role.requirements} />
                 </div>
 
-                <a href="#apply" className="mt-6 text-sm font-medium text-brand hover:text-brand-ink">
+                <Link
+                  href={`/careers?role=${encodeURIComponent(rawRole.slug)}#apply`}
+                  className="mt-6 text-sm font-medium text-brand hover:text-brand-ink"
+                >
                   {t.careersPage.applyRole}
-                </a>
+                </Link>
               </article>
             );
           })}
@@ -63,7 +71,7 @@ export default async function CareersPage() {
             intro={t.careersPage.applyIntro}
           />
           <div className="mt-10">
-            <ApplicationForm locale={locale} />
+            <ApplicationForm locale={locale} defaultRoleSlug={requestedRole} />
           </div>
         </Container>
       </Section>

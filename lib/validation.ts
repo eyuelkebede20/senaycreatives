@@ -34,6 +34,9 @@ export const intakeSchema = z.object({
 
 export type IntakeInput = z.infer<typeof intakeSchema>;
 
+/** How many portfolio/portfolio-style links an applicant may submit. */
+export const MAX_PORTFOLIO_LINKS = 5;
+
 /** Careers application — text fields only. The CV File is validated separately
  *  (multipart) so this schema works on both client and server. */
 export const applicationSchema = z.object({
@@ -44,7 +47,9 @@ export const applicationSchema = z.object({
   experienceLevel: z.string().trim().min(1, "Please select your experience level"),
   expectedSalary: z.string().trim().max(60).optional().or(z.literal("")),
   availableStartDate: z.string().trim().max(60).optional().or(z.literal("")),
-  portfolioUrl: z.url("Enter a valid URL").optional().or(z.literal("")),
+  portfolioUrls: z
+    .array(z.url("Enter a valid URL"))
+    .max(MAX_PORTFOLIO_LINKS, { message: `Add up to ${MAX_PORTFOLIO_LINKS} links` }),
   coverNote: z.string().trim().max(2000).optional().or(z.literal("")),
   website: z.literal("").optional(), // honeypot
 });

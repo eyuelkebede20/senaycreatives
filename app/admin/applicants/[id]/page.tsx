@@ -7,11 +7,13 @@ import { StatusSelect } from "@/components/admin/status-select";
 import { NoteForm } from "@/components/admin/note-form";
 import { ApplicantEmails } from "@/components/admin/applicant-emails";
 import { HireWorker } from "@/components/admin/hire-worker";
+import { ApplicantRateEditor } from "@/components/admin/applicant-rate-editor";
 import { db } from "@/lib/db";
 import { applications, applicationNotes, users, applicationStatusEnum } from "@/db/schema";
+import { parsePortfolioLinks } from "@/lib/portfolio-links";
 import { roles } from "@/content/roles";
 import { GUILDS, guildForRole } from "@/content/guilds";
-import { updateApplicationStatus, addApplicationNote } from "../actions";
+import { updateApplicationStatus, addApplicationNote, updateApplicantRate } from "../actions";
 
 export const metadata: Metadata = { title: "Applicant", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -28,6 +30,7 @@ export default async function ApplicantDetailPage({ params }: { params: Promise<
 
   const [app] = await db().select().from(applications).where(eq(applications.id, id)).limit(1);
   if (!app) notFound();
+  const portfolioLinks = parsePortfolioLinks(app.portfolioUrl);
 
   const notes = await db()
     .select({
@@ -63,7 +66,9 @@ export default async function ApplicantDetailPage({ params }: { params: Promise<
             <h2 className="font-display text-lg font-semibold">Details</h2>
             <dl className="mt-4 grid gap-4 sm:grid-cols-2">
               <Row label="Experience Level">{app.experienceLevel}</Row>
-              <Row label="Expected Salary">{app.expectedSalary || "Not specified"}</Row>
+              <Row label="Rate / Deliverable">
+                <ApplicantRateEditor id={app.id} current={app.expectedSalary ?? ""} action={updateApplicantRate} />
+              </Row>
               <Row label="Available Start Date">{app.availableStartDate || "Not specified"}</Row>
             </dl>
             <dl className="mt-4 grid gap-3 text-sm">
@@ -71,11 +76,17 @@ export default async function ApplicantDetailPage({ params }: { params: Promise<
                 <a href={`mailto:${app.email}`} className="text-brand hover:underline">{app.email}</a>
               </Row>
               {app.phone && <Row label="Phone">{app.phone}</Row>}
-              {app.portfolioUrl && (
+              {portfolioLinks.length > 0 && (
                 <Row label="Portfolio">
-                  <a href={app.portfolioUrl} target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">
-                    {app.portfolioUrl} ↗
-                  </a>
+                  <ul className="flex flex-col gap-1">
+                    {portfolioLinks.map((url) => (
+                      <li key={url}>
+                        <a href={url} target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">
+                          {url} ↗
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
                 </Row>
               )}
               <Row label="CV">

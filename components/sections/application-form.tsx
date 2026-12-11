@@ -25,8 +25,11 @@ export function ApplicationForm({
   const [done, setDone] = useState(false);
   const [links, setLinks] = useState<string[]>([""]);
 
-  // Only prefill the role when it's a real, open position.
-  const initialRole = openRoles.some((r) => r.slug === defaultRoleSlug) ? defaultRoleSlug : "";
+  // Only prefill the role when it's a real, open position. The select below is
+  // keyed on this value so a role picked via "Apply for this role" still lands
+  // when the page is reached by a client-side navigation (the form component is
+  // reused rather than remounted, so a plain defaultValue would never re-apply).
+  const preselectedRole = openRoles.some((r) => r.slug === defaultRoleSlug) ? (defaultRoleSlug as string) : "";
 
   function updateLink(index: number, value: string) {
     setLinks((prev) => prev.map((link, i) => (i === index ? value : link)));
@@ -108,7 +111,13 @@ export function ApplicationForm({
           <Input id="phone" name="phone" type="tel" autoComplete="tel" invalid={!!errors.phone} />
         </Field>
         <Field label={t.roleLabel} htmlFor="roleSlug" required error={errors.roleSlug}>
-          <Select id="roleSlug" name="roleSlug" defaultValue={initialRole} invalid={!!errors.roleSlug}>
+          <Select
+            key={preselectedRole}
+            id="roleSlug"
+            name="roleSlug"
+            defaultValue={preselectedRole}
+            invalid={!!errors.roleSlug}
+          >
             <option value="" disabled>
               {t.rolePlaceholder}
             </option>

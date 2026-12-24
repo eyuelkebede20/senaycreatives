@@ -121,7 +121,6 @@ type Dict = {
     startDatePlaceholder: string;
     portfolioLabel: string;
     portfolioHint: string;
-    addLink: string;
     removeLink: string;
     cvLabel: string;
     cvHint: (mb: number) => string;
@@ -371,7 +370,6 @@ const en: Dict = {
     startDatePlaceholder: "e.g. In 2 weeks",
     portfolioLabel: "Portfolio / LinkedIn links",
     portfolioHint: "Add as many as you like — portfolio, LinkedIn, Behance, showreel, GitHub…",
-    addLink: "Add another link",
     removeLink: "Remove this link",
     cvLabel: "CV (PDF)",
     cvHint: (mb) => `PDF only, up to ${mb}MB.`,
@@ -621,7 +619,6 @@ const am: Dict = {
     startDatePlaceholder: "ለምሳሌ በ2 ሳምንት ውስጥ",
     portfolioLabel: "ፖርትፎሊዮ / LinkedIn ሊንኮች",
     portfolioHint: "የፈለጉትን ያህል ያክሉ — ፖርትፎሊዮ፣ LinkedIn፣ Behance፣ ሾውሪል፣ GitHub…",
-    addLink: "ሌላ ሊንክ ያክሉ",
     removeLink: "ይህን ሊንክ አስወግድ",
     cvLabel: "CV (PDF)",
     cvHint: (mb) => `PDF ብቻ፣ እስከ ${mb}MB።`,

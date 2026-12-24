@@ -32,15 +32,19 @@ export function ApplicationForm({
   const preselectedRole = openRoles.some((r) => r.slug === defaultRoleSlug) ? (defaultRoleSlug as string) : "";
 
   function updateLink(index: number, value: string) {
-    setLinks((prev) => prev.map((link, i) => (i === index ? value : link)));
-  }
-
-  function addLink() {
-    setLinks((prev) => (prev.length < MAX_PORTFOLIO_LINKS ? [...prev, ""] : prev));
+    setLinks((prev) => {
+      const next = prev.map((link, i) => (i === index ? value : link));
+      // Typing in the last box opens the next one, up to the limit.
+      return next[next.length - 1].trim() && next.length < MAX_PORTFOLIO_LINKS ? [...next, ""] : next;
+    });
   }
 
   function removeLink(index: number) {
-    setLinks((prev) => (prev.length <= 1 ? prev : prev.filter((_, i) => i !== index)));
+    setLinks((prev) => {
+      const next = prev.filter((_, i) => i !== index);
+      // Always leave an empty box to type into.
+      return next.length === 0 || next[next.length - 1].trim() ? [...next, ""] : next;
+    });
   }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -171,15 +175,6 @@ export function ApplicationForm({
               )}
             </div>
           ))}
-          {links.length < MAX_PORTFOLIO_LINKS && (
-            <button
-              type="button"
-              onClick={addLink}
-              className="self-start text-sm font-medium text-brand hover:text-brand-ink"
-            >
-              + {t.addLink}
-            </button>
-          )}
         </div>
       </Field>
       <Field label={t.cvLabel} htmlFor="cv" required hint={t.cvHint(MAX_UPLOAD_MB)} error={errors.cv}>

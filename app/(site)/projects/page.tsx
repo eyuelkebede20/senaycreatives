@@ -1,28 +1,24 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { ProjectCard } from "@/components/sections/project-card";
 import { CallToAction } from "@/components/sections/cta";
 import { projects, localizeProject } from "@/content/projects";
 import { getDict, getLocale } from "@/lib/i18n";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Projects",
   description:
     "Case studies from SenayCreatives — websites, a database management system, and custom automation with AI integration. Problem, solution, result.",
-  alternates: { canonical: "/projects" },
-  openGraph: {
-    title: "Projects · SenayCreatives",
-    description: "Case studies: problem, solution, result — web, custom software, and AI automation in Ethiopia.",
-    url: "/projects",
-  },
-};
+  path: "/projects",
+});
 
 export default async function ProjectsPage() {
   const [locale, t] = await Promise.all([getLocale(), getDict()]);
   return (
     <main className="flex-1">
       <Section className="pb-0">
-        <SectionHeading
+        <SectionHeading as="h1"
           eyebrow={t.projectsPage.eyebrow}
           title={t.projectsPage.title}
           intro={t.projectsPage.intro}

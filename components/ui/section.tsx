@@ -24,20 +24,23 @@ export function SectionHeading({
   title,
   intro,
   className,
+  as: Heading = "h2",
 }: {
   eyebrow: string;
   title: string;
   intro?: string;
   className?: string;
+  /** Use "h1" for the page's main heading. */
+  as?: "h1" | "h2";
 }) {
   return (
     <div className={cn("max-w-2xl", className)}>
       <p className="font-display text-xs font-semibold tracking-widest text-brand uppercase">
         {eyebrow}
       </p>
-      <h2 className="mt-3 font-display text-3xl font-semibold text-balance sm:text-4xl">
+      <Heading className="mt-3 font-display text-3xl font-semibold text-balance sm:text-4xl">
         {title}
-      </h2>
+      </Heading>
       {intro && <p className="mt-4 text-lg text-ink-soft">{intro}</p>}
     </div>
   );

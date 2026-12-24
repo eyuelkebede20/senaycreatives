@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { CallToAction } from "@/components/sections/cta";
@@ -6,16 +7,12 @@ import { SocialLinks } from "@/components/ui/social-icons";
 import { coreTeam, extendedTeam, localizeMember, type Member } from "@/content/team";
 import { getDict, getLocale } from "@/lib/i18n";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Team",
-  description: "The people who design, build, and grow your project at SenayCreatives — a senior team in Addis Ababa.",
-  alternates: { canonical: "/team" },
-  openGraph: {
-    title: "Team · SenayCreatives",
-    description: "The people who design, build, and grow your project at SenayCreatives.",
-    url: "/team",
-  },
-};
+  description:
+    "The people who design, build, and grow your project at SenayCreatives — a senior team in Addis Ababa.",
+  path: "/team",
+});
 
 export default async function TeamPage() {
   const [locale, t] = await Promise.all([getLocale(), getDict()]);
@@ -23,7 +20,7 @@ export default async function TeamPage() {
     <main className="flex-1">
       <Section className="pb-0">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <SectionHeading
+          <SectionHeading as="h1"
             eyebrow={t.teamPage.eyebrow}
             title={t.teamPage.title}
             intro={t.teamPage.intro}

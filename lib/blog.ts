@@ -104,9 +104,9 @@ export async function getPublishedPost(slug: string) {
 }
 
 /** All published slugs (for sitemap / static params). */
-export async function publishedSlugs(): Promise<string[]> {
-  const rows = await db().select({ slug: posts.slug }).from(posts).where(eq(posts.status, "published"));
-  return rows.map((r) => r.slug);
+export async function publishedSlugs(): Promise<{ slug: string; updatedAt: Date }[]> {
+  const rows = await db().select({ slug: posts.slug, updatedAt: posts.updatedAt }).from(posts).where(eq(posts.status, "published"));
+  return rows;
 }
 
 // ── Admin ──────────────────────────────────────────────────────────────────

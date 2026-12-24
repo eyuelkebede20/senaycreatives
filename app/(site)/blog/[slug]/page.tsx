@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
 import { CallToAction } from "@/components/sections/cta";
@@ -17,18 +18,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const locale = await getLocale();
   const l = localizePost(row.post, locale);
   const desc = l.excerpt ?? `A post from the ${site.name} team.`;
-  return {
+  return pageMetadata({
     title: l.title,
     description: desc,
-    alternates: { canonical: `/blog/${row.post.slug}` },
-    openGraph: {
-      type: "article",
-      title: `${l.title} · ${site.name}`,
-      description: desc,
-      url: `/blog/${row.post.slug}`,
-      ...(row.post.cover ? { images: [row.post.cover] } : {}),
-    },
-  };
+    path: `/blog/${row.post.slug}`,
+    type: "article",
+    image: row.post.cover,
+  });
 }
 
 const PROSE =

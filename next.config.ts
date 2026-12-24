@@ -33,6 +33,13 @@ const nextConfig: NextConfig = {
   // Aliases & shortcuts: prevent 404s when navigating to /contract or /contracts
   async redirects() {
     return [
+      // One canonical host: send www to the bare domain.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.senaycreatives.com" }],
+        destination: "https://senaycreatives.com/:path*",
+        permanent: true,
+      },
       {
         source: "/contract",
         destination: "/admin/contracts",

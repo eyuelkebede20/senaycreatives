@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Container } from "@/components/ui/container";
 import { contact } from "@/content/contact";
 import { getDict } from "@/lib/i18n";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
-  description: "How SenayCreatives collects, uses, and protects the information you share through this site.",
-  alternates: { canonical: "/privacy" },
-};
+  description:
+    "How SenayCreatives collects, uses, and protects the information you share through this site.",
+  path: "/privacy",
+});
 
 export default async function PrivacyPage() {
   const t = await getDict();

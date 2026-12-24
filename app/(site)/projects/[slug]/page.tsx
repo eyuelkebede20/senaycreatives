@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
 import { CallToAction } from "@/components/sections/cta";
@@ -22,16 +23,11 @@ export async function generateMetadata({
   const raw = projects.find((p) => p.slug === slug);
   if (!raw) return { title: "Project not found" };
   const project = localizeProject(raw, await getLocale());
-  return {
+  return pageMetadata({
     title: project.title,
     description: project.problem,
-    alternates: { canonical: `/projects/${project.slug}` },
-    openGraph: {
-      title: `${project.title} · SenayCreatives`,
-      description: project.problem,
-      url: `/projects/${project.slug}`,
-    },
-  };
+    path: `/projects/${project.slug}`,
+  });
 }
 
 export default async function ProjectPage({

@@ -1,19 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Container } from "@/components/ui/container";
 import { IntakeForm } from "@/components/sections/intake-form";
 import { getDict, getLocale } from "@/lib/i18n";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Start a project",
   description:
     "Tell SenayCreatives what you're trying to do — pick a package or request a custom quote. We'll come back with a plan.",
-  alternates: { canonical: "/start-a-project" },
-  openGraph: {
-    title: "Start a project · SenayCreatives",
-    description: "Pick a package or request a custom quote — we'll come back with a plan.",
-    url: "/start-a-project",
-  },
-};
+  path: "/start-a-project",
+});
 
 export default async function StartAProjectPage({
   searchParams,

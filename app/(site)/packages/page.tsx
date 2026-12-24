@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { PricingTabs } from "@/components/sections/pricing-tabs";
 import { AppDevCard } from "@/components/sections/app-dev-card";
@@ -19,17 +20,12 @@ const SERVICES = [
   { name: "Custom app development", description: "Bespoke web apps and automation with AI integration, scoped by quote." },
 ];
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Packages & Pricing",
   description:
     "Tiered packages for landing pages, websites, full digitalization, and marketing — plus custom app development by quote. ETB pricing, one-time and monthly clearly labelled.",
-  alternates: { canonical: "/packages" },
-  openGraph: {
-    title: "Packages & Pricing · SenayCreatives",
-    description: "Transparent ETB pricing for web, app, digitalization and marketing packages in Ethiopia.",
-    url: "/packages",
-  },
-};
+  path: "/packages",
+});
 
 export default async function PackagesPage() {
   const [locale, t] = await Promise.all([getLocale(), getDict()]);
@@ -39,7 +35,7 @@ export default async function PackagesPage() {
       <FaqJsonLd items={faqs} />
       {/* Header + tiered pricing */}
       <Section className="pb-0">
-        <SectionHeading
+        <SectionHeading as="h1"
           eyebrow={t.packagesPage.eyebrow}
           title={t.packagesPage.title}
           intro={t.packagesPage.intro}

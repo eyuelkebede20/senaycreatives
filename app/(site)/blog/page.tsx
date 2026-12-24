@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { listPublishedPosts, searchPublishedPosts, cardTitle, cardExcerpt, type PostCard } from "@/lib/blog";
 import { getLocale, getDict } from "@/lib/i18n";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Blog",
-  description: "Ideas, product notes, and lessons from the SenayCreatives team on web, apps, and digital growth.",
-  alternates: { canonical: "/blog" },
-  openGraph: {
-    title: "Blog · SenayCreatives",
-    description: "Ideas and product notes from the SenayCreatives team.",
-    url: "/blog",
-  },
-};
+  description:
+    "Ideas, product notes, and lessons from the SenayCreatives team on web, apps, and digital growth.",
+  path: "/blog",
+});
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +27,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
   return (
     <main className="flex-1">
       <Section className="pb-0">
-        <SectionHeading eyebrow={t.blog.lead} title={t.blog.title} intro={t.blog.intro} />
+        <SectionHeading as="h1" eyebrow={t.blog.lead} title={t.blog.title} intro={t.blog.intro} />
 
         {/* Search — server-side GET, no JS required */}
         <form action="/blog" method="get" className="mt-8 flex max-w-md gap-2" role="search">

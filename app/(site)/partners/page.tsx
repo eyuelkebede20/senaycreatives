@@ -1,27 +1,23 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { CallToAction } from "@/components/sections/cta";
 import { partners, testimonials, localizeTestimonial } from "@/content/partners";
 import { getDict, getLocale } from "@/lib/i18n";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Partners",
   description:
     "Organisations SenayCreatives has worked with — including ACHC, Dialogue Ethiopia, and EthioNet Agency.",
-  alternates: { canonical: "/partners" },
-  openGraph: {
-    title: "Partners · SenayCreatives",
-    description: "Organisations across Ethiopia who trusted SenayCreatives with the problem.",
-    url: "/partners",
-  },
-};
+  path: "/partners",
+});
 
 export default async function PartnersPage() {
   const [locale, t] = await Promise.all([getLocale(), getDict()]);
   return (
     <main className="flex-1">
       <Section className="pb-0">
-        <SectionHeading
+        <SectionHeading as="h1"
           eyebrow={t.partnersPage.eyebrow}
           title={t.partnersPage.title}
           intro={t.partnersPage.intro}

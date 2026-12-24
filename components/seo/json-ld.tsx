@@ -23,7 +23,8 @@ export function OrganizationJsonLd() {
         description: site.description,
         logo: `${SITE_URL}/logo-mark.png`,
         image: `${SITE_URL}/logo-mark.png`,
-        sameAs: contact.socials.filter((s) => (s.platform as string) !== "website").map((s) => s.href),
+        // Profile URLs only: a bare "https://instagram.com/" placeholder is not our profile.
+        sameAs: contact.socials.map((s) => s.href).filter((href) => new URL(href).pathname !== "/"),
         areaServed: { "@type": "Country", name: contact.address.country },
         address: {
           "@type": "PostalAddress",

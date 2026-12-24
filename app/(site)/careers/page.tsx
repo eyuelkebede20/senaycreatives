@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { Container } from "@/components/ui/container";
@@ -6,16 +7,12 @@ import { ApplicationForm } from "@/components/sections/application-form";
 import { roles, localizeRole } from "@/content/roles";
 import { getDict, getLocale } from "@/lib/i18n";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Hiring Now",
-  description: "Open roles at SenayCreatives. Send your CV and portfolio — we're a small, senior team that ships.",
-  alternates: { canonical: "/careers" },
-  openGraph: {
-    title: "Hiring Now · SenayCreatives",
-    description: "Open roles at SenayCreatives in Addis Ababa. Send your CV and portfolio.",
-    url: "/careers",
-  },
-};
+  description:
+    "Open roles at SenayCreatives. Send your CV and portfolio — we're a small, senior team that ships.",
+  path: "/careers",
+});
 
 const openRoles = roles.filter((r) => r.open);
 
@@ -28,7 +25,7 @@ export default async function CareersPage({
   return (
     <main className="flex-1">
       <Section className="pb-0">
-        <SectionHeading
+        <SectionHeading as="h1"
           eyebrow={t.careersPage.eyebrow}
           title={t.careersPage.title}
           intro={t.careersPage.intro}

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { getMaintenancePlans, getAddOns } from "@/content/pricing";
 import { formatETB } from "@/lib/utils";

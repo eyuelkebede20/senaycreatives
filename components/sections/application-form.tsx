@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "@/components/ui/link";
 import { useState } from "react";
 import { z } from "zod";
 import { applicationSchema, validateCv, MAX_UPLOAD_MB, MAX_PORTFOLIO_LINKS } from "@/lib/validation";
@@ -200,9 +201,9 @@ export function ApplicationForm({
 
       <p className="text-xs text-muted">
         {t.privacyLead}{" "}
-        <a href="/privacy" className="underline hover:text-ink">
+        <Link href="/privacy" className="underline hover:text-ink">
           {t.privacyLink}
-        </a>
+        </Link>
         .
       </p>
     </form>

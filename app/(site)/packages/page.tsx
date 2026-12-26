@@ -20,12 +20,19 @@ const SERVICES = [
   { name: "Custom app development", description: "Bespoke web apps and automation with AI integration, scoped by quote." },
 ];
 
-export const metadata: Metadata = pageMetadata({
-  title: "Packages & Pricing",
-  description:
-    "Tiered packages for landing pages, websites, full digitalization, and marketing — plus custom app development by quote. ETB pricing, one-time and monthly clearly labelled.",
-  path: "/packages",
-});
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/packages",
+    en: {
+      title: "Packages & Pricing",
+      description: "Tiered packages for landing pages, websites, full digitalization, and marketing — plus custom app development by quote. ETB pricing, one-time and monthly clearly labelled.",
+    },
+    am: {
+      title: "ጥቅሎች እና ዋጋዎች",
+      description: "ለማረፊያ ገጾች፣ ድረ-ገጾች፣ ሙሉ ዲጂታላይዜሽን እና ዲጂታል ማርኬቲንግ የተዘጋጁ ጥቅሎች በኢትዮጵያ ብር፤ ብጁ አፕ ልማት በግምት።",
+    },
+  });
+}
 
 export default async function PackagesPage() {
   const [locale, t] = await Promise.all([getLocale(), getDict()]);

@@ -4,6 +4,7 @@ import { ContactFab } from "@/components/sections/contact-fab";
 import { OrganizationJsonLd } from "@/components/seo/json-ld";
 import { Analytics } from "@/components/seo/analytics";
 import { PageView } from "@/components/seo/page-view";
+import { LocaleProvider } from "@/components/ui/link";
 import { site } from "@/lib/site";
 import { getLocale, getDict } from "@/lib/i18n";
 
@@ -17,7 +18,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const cta = { href: site.cta.href, label: t.ctaStart };
 
   return (
-    <>
+    <LocaleProvider locale={locale}>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper"
@@ -33,6 +34,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <ContactFab />
       <Analytics />
       <PageView />
-    </>
+    </LocaleProvider>
   );
 }

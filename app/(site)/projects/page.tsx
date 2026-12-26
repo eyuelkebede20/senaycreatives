@@ -6,12 +6,19 @@ import { CallToAction } from "@/components/sections/cta";
 import { projects, localizeProject } from "@/content/projects";
 import { getDict, getLocale } from "@/lib/i18n";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Projects",
-  description:
-    "Case studies from SenayCreatives — websites, a database management system, and custom automation with AI integration. Problem, solution, result.",
-  path: "/projects",
-});
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/projects",
+    en: {
+      title: "Projects",
+      description: "Case studies from SenayCreatives — websites, a database management system, and custom automation with AI integration. Problem, solution, result.",
+    },
+    am: {
+      title: "ስራዎቻችን",
+      description: "SenayCreatives ለደንበኞቹ የሰራቸው ስራዎች፦ ችግሩ፣ መፍትሄው እና ውጤቱ።",
+    },
+  });
+}
 
 export default async function ProjectsPage() {
   const [locale, t] = await Promise.all([getLocale(), getDict()]);

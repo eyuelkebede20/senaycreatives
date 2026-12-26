@@ -2,15 +2,22 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { CallToAction } from "@/components/sections/cta";
-import { partners, testimonials, localizeTestimonial } from "@/content/partners";
+import { partners, publishedTestimonials, localizeTestimonial } from "@/content/partners";
 import { getDict, getLocale } from "@/lib/i18n";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Partners",
-  description:
-    "Organisations SenayCreatives has worked with — including ACHC, Dialogue Ethiopia, and EthioNet Agency.",
-  path: "/partners",
-});
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/partners",
+    en: {
+      title: "Partners",
+      description: "Organisations SenayCreatives has worked with — including ACHC, Dialogue Ethiopia, and EthioNet Agency.",
+    },
+    am: {
+      title: "አጋሮች",
+      description: "ከSenayCreatives ጋር የሰሩ ድርጅቶች።",
+    },
+  });
+}
 
 export default async function PartnersPage() {
   const [locale, t] = await Promise.all([getLocale(), getDict()]);
@@ -50,11 +57,11 @@ export default async function PartnersPage() {
         </div>
       </Section>
 
-      {testimonials.length > 0 && (
+      {publishedTestimonials.length > 0 && (
         <Section>
           <SectionHeading eyebrow={t.testimonials.eyebrow} title={t.testimonials.title} />
           <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {testimonials.map((item) => {
+            {publishedTestimonials.map((item) => {
               const localized = localizeTestimonial(item, locale);
               return (
                 <figure key={item.quote} className="rounded-2xl border border-line bg-paper-dim p-6">

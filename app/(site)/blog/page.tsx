@@ -1,16 +1,24 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
-import Link from "next/link";
+import Link from "@/components/ui/link";
+import { localePath } from "@/lib/locale-path";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { listPublishedPosts, searchPublishedPosts, cardTitle, cardExcerpt, type PostCard } from "@/lib/blog";
 import { getLocale, getDict } from "@/lib/i18n";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Blog",
-  description:
-    "Ideas, product notes, and lessons from the SenayCreatives team on web, apps, and digital growth.",
-  path: "/blog",
-});
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/blog",
+    en: {
+      title: "Blog",
+      description: "Ideas, product notes, and lessons from the SenayCreatives team on web, apps, and digital growth.",
+    },
+    am: {
+      title: "ብሎግ",
+      description: "ስለ ድረ-ገጽ፣ አፕ እና ዲጂታል እድገት ከSenayCreatives ቡድን ሃሳቦችና ትምህርቶች።",
+    },
+  });
+}
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +38,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
         <SectionHeading as="h1" eyebrow={t.blog.lead} title={t.blog.title} intro={t.blog.intro} />
 
         {/* Search — server-side GET, no JS required */}
-        <form action="/blog" method="get" className="mt-8 flex max-w-md gap-2" role="search">
+        <form action={localePath("/blog", locale)} method="get" className="mt-8 flex max-w-md gap-2" role="search">
           <input
             type="search"
             name="q"

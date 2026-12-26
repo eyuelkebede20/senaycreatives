@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
@@ -22,11 +22,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const raw = projects.find((p) => p.slug === slug);
   if (!raw) return { title: "Project not found" };
-  const project = localizeProject(raw, await getLocale());
   return pageMetadata({
-    title: project.title,
-    description: project.problem,
-    path: `/projects/${project.slug}`,
+    path: `/projects/${raw.slug}`,
+    en: { title: raw.title, description: raw.problem },
+    am: raw.am && { title: raw.am.title, description: raw.am.problem },
   });
 }
 

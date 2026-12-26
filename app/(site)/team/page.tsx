@@ -7,12 +7,19 @@ import { SocialLinks } from "@/components/ui/social-icons";
 import { coreTeam, extendedTeam, localizeMember, type Member } from "@/content/team";
 import { getDict, getLocale } from "@/lib/i18n";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Team",
-  description:
-    "The people who design, build, and grow your project at SenayCreatives — a senior team in Addis Ababa.",
-  path: "/team",
-});
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/team",
+    en: {
+      title: "Team",
+      description: "The people who design, build, and grow your project at SenayCreatives — a senior team in Addis Ababa.",
+    },
+    am: {
+      title: "ቡድናችን",
+      description: "በአዲስ አበባ ፕሮጀክትዎን የሚነድፉ፣ የሚገነቡ እና የሚያሳድጉ ሰዎች።",
+    },
+  });
+}
 
 export default async function TeamPage() {
   const [locale, t] = await Promise.all([getLocale(), getDict()]);

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
@@ -15,13 +15,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const row = await getPublishedPost(slug);
   if (!row) return { title: "Post not found" };
-  const locale = await getLocale();
-  const l = localizePost(row.post, locale);
-  const desc = l.excerpt ?? `A post from the ${site.name} team.`;
+  const text = (locale: "en" | "am") => {
+    const l = localizePost(row.post, locale);
+    return { title: l.title, description: l.excerpt ?? `A post from the ${site.name} team.` };
+  };
   return pageMetadata({
-    title: l.title,
-    description: desc,
     path: `/blog/${row.post.slug}`,
+    en: text("en"),
+    // Only offer an Amharic address to search engines when the post is translated.
+    am: row.post.titleAm ? text("am") : undefined,
     type: "article",
     image: row.post.cover,
   });

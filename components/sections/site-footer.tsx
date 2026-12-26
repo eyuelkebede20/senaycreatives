@@ -1,12 +1,10 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Container } from "@/components/ui/container";
 import { Wordmark } from "@/components/ui/wordmark";
 import { site } from "@/lib/site";
 import { contact } from "@/content/contact";
-import { services, getServiceMeta, type ServiceKey } from "@/content/pricing";
+import { servicePages } from "@/content/service-pages";
 import { getDict, getLocale } from "@/lib/i18n";
-
-const serviceKeys = Object.keys(services) as ServiceKey[];
 
 export async function SiteFooter() {
   const [locale, t] = await Promise.all([getLocale(), getDict()]);
@@ -35,10 +33,10 @@ export async function SiteFooter() {
         <div>
           <h2 className="text-xs font-semibold tracking-widest text-muted uppercase">{t.footer.services}</h2>
           <ul className="mt-4 space-y-2 text-sm">
-            {serviceKeys.map((key) => (
-              <li key={key}>
-                <Link href="/packages" className="text-ink-soft hover:text-ink">
-                  {getServiceMeta(key, locale).name}
+            {servicePages.map((page) => (
+              <li key={page.slug}>
+                <Link href={`/services/${page.slug}`} className="text-ink-soft hover:text-ink">
+                  {page[locale].name}
                 </Link>
               </li>
             ))}
@@ -74,7 +72,8 @@ export async function SiteFooter() {
                 </a>
               </li>
             )}
-            {site.socials.map((s) => (
+            {/* A bare "https://instagram.com/" is a placeholder, not our profile. */}
+            {site.socials.filter((s) => new URL(s.href).pathname !== "/").map((s) => (
               <li key={s.label}>
                 <a href={s.href} target="_blank" rel="noopener noreferrer" className="text-ink-soft hover:text-ink">
                   {s.label}

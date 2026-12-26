@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname } from "next/navigation";
 import { Container } from "@/components/ui/container";
 import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/ui/wordmark";
 import { LanguageToggle } from "@/components/ui/language-toggle";
 import type { Locale } from "@/content/i18n";
+import { stripLocale } from "@/lib/locale-path";
 import { cn } from "@/lib/utils";
 
 type NavItem = { href: string; label: string };
@@ -51,7 +52,7 @@ export function SiteHeader({ nav, cta, locale }: { nav: NavItem[]; cta: NavItem;
         {/* Desktop nav */}
         <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
           {nav.map((item) => {
-            const active = pathname === item.href;
+            const active = stripLocale(pathname) === item.href;
             return (
               <Link
                 key={item.href}

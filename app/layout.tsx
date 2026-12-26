@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter, Noto_Sans_Ethiopic } from "next/font/google";
 import "./globals.css";
 import { site, SITE_URL } from "@/lib/site";
+import { getLocale } from "@/lib/i18n";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -72,13 +73,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${inter.variable} ${notoEthiopic.variable} h-full`}>
+    <html lang={await getLocale()} className={`${bricolage.variable} ${inter.variable} ${notoEthiopic.variable} h-full`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

@@ -1,6 +1,7 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { pricing, services, getServiceMeta, type ServiceKey } from "@/content/pricing";
+import { servicePageFor } from "@/content/service-pages";
 import { formatETB } from "@/lib/utils";
 import { getDict, getLocale } from "@/lib/i18n";
 
@@ -30,7 +31,7 @@ export async function ServicesOverview() {
         {cards.map((card) => (
           <Link
             key={card.key}
-            href="/packages"
+            href={servicePageFor(card.key)}
             className="group flex flex-col bg-paper p-6 transition-colors hover:bg-paper-dim"
           >
             <h3 className="font-display text-xl font-semibold">{card.name}</h3>

@@ -1,18 +1,25 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { Container } from "@/components/ui/container";
 import { ApplicationForm } from "@/components/sections/application-form";
 import { roles, localizeRole } from "@/content/roles";
 import { getDict, getLocale } from "@/lib/i18n";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Hiring Now",
-  description:
-    "Open roles at SenayCreatives. Send your CV and portfolio — we're a small, senior team that ships.",
-  path: "/careers",
-});
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/careers",
+    en: {
+      title: "Hiring Now",
+      description: "Open roles at SenayCreatives. Send your CV and portfolio — we're a small, senior team that ships.",
+    },
+    am: {
+      title: "ክፍት የስራ ቦታዎች",
+      description: "በSenayCreatives ያሉ ክፍት የስራ ቦታዎች። CV እና ፖርትፎሊዮዎን ይላኩ።",
+    },
+  });
+}
 
 const openRoles = roles.filter((r) => r.open);
 

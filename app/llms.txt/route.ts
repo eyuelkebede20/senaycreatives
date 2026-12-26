@@ -1,6 +1,7 @@
 import { site, SITE_URL } from "@/lib/site";
 import { contact } from "@/content/contact";
 import { projects } from "@/content/projects";
+import { servicePages } from "@/content/service-pages";
 import { addOns, CURRENCY, faqs, maintenancePlans, pricing, services, type ServiceKey } from "@/content/pricing";
 
 // Plain-text summary for AI agents (https://llmstxt.org). Built from /content so it
@@ -27,6 +28,8 @@ export function GET() {
     `Based in ${contact.address.city}, ${contact.address.country}. Email: ${contact.email}. Start a project: ${SITE_URL}${site.cta.href}`,
     "## Services and prices",
     ...(Object.keys(services) as ServiceKey[]).map(serviceSection),
+    "## Service pages",
+    servicePages.map((s) => `- [${s.en.name}](${SITE_URL}/services/${s.slug}): ${s.en.description}`).join("\n"),
     "## Maintenance plans",
     maintenancePlans.map((p) => `- ${p.name}, ${money(p.price)} ${per(p.billing)}: ${p.features.join("; ")}`).join("\n"),
     "## Add-ons",

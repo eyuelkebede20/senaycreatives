@@ -4,12 +4,19 @@ import { Container } from "@/components/ui/container";
 import { IntakeForm } from "@/components/sections/intake-form";
 import { getDict, getLocale } from "@/lib/i18n";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Start a project",
-  description:
-    "Tell SenayCreatives what you're trying to do — pick a package or request a custom quote. We'll come back with a plan.",
-  path: "/start-a-project",
-});
+export function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    path: "/start-a-project",
+    en: {
+      title: "Start a project",
+      description: "Tell SenayCreatives what you're trying to do — pick a package or request a custom quote. We'll come back with a plan.",
+    },
+    am: {
+      title: "ፕሮጀክት ይጀምሩ",
+      description: "ጥቅል ይምረጡ ወይም ዋጋ ይጠይቁ፤ ስለ ስራዎ ይንገሩን።",
+    },
+  });
+}
 
 export default async function StartAProjectPage({
   searchParams,

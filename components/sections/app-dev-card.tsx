@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Spark } from "@/components/ui/wordmark";
 import { getServiceMeta } from "@/content/pricing";
 import { getCapabilities } from "@/content/capabilities";

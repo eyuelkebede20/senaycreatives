@@ -43,6 +43,9 @@ export const testimonials: Testimonial[] = [
   },
 ];
 
+/** Only real quotes are shown; placeholders stay here as a template. */
+export const publishedTestimonials = testimonials.filter((t) => !t.placeholder);
+
 export function localizeTestimonial(t: Testimonial, locale: Locale): Testimonial {
   if (locale !== "am" || !t.am) return t;
   return { ...t, ...t.am };

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { ProjectCard } from "@/components/sections/project-card";
 import { featuredProjects, localizeProject } from "@/content/projects";

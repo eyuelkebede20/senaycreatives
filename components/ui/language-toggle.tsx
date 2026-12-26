@@ -1,21 +1,21 @@
 "use client";
 
 import { useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { setLocale } from "@/app/actions/locale";
 import { locales, localeNames, type Locale } from "@/content/i18n";
+import { localePath, stripLocale } from "@/lib/locale-path";
 import { cn } from "@/lib/utils";
 
-/** EN / አማ switch. Sets the locale cookie and refreshes to re-render in it. */
+/** EN / አማ switch. Saves the choice, then loads the same page at its address in that language. */
 export function LanguageToggle({ current }: { current: Locale }) {
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
 
   function pick(l: Locale) {
     if (l === current) return;
     startTransition(async () => {
       await setLocale(l);
-      router.refresh();
+      const { pathname, search, hash } = window.location;
+      window.location.assign(localePath(stripLocale(pathname), l) + search + hash);
     });
   }
 
